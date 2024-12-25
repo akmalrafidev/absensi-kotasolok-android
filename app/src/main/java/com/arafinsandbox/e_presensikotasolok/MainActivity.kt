@@ -10,9 +10,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.room.Room
+import com.arafinsandbox.e_presensikotasolok.data.room_database.AppUserTokenDatabase
 import com.example.compose.EPresensiKotaSolokTheme
 
 class MainActivity : ComponentActivity() {
+
+    val db = Room.databaseBuilder(
+        applicationContext,
+        AppUserTokenDatabase::class.java, "user-token-store-db141101-kzcxj13840"
+    ).build()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {

@@ -2,20 +2,24 @@ package com.arafinsandbox.e_presensikotasolok.ui.login
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.room.Room
 import com.arafinsandbox.e_presensikotasolok.data.api.LoginRequest
 import com.arafinsandbox.e_presensikotasolok.data.api.RetrofitInstance
 import com.arafinsandbox.e_presensikotasolok.data.model.ErrorResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.LoginResponse
+import com.arafinsandbox.e_presensikotasolok.data.repositories.UserRepository
+import com.arafinsandbox.e_presensikotasolok.data.room_database.AppUserTokenDatabase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import com.google.gson.Gson
 
-class LoginViewModel : ViewModel() {
+class LoginViewModel(private val userRepository: UserRepository) : ViewModel() {
 
     private val _loginState = MutableStateFlow<LoginState>(LoginState.Idle)
     val loginState: StateFlow<LoginState> get() = _loginState
+
 
     fun login(nip: String, password: String) {
         viewModelScope.launch {
@@ -25,6 +29,8 @@ class LoginViewModel : ViewModel() {
                 if (response.isSuccessful) {
                     val body = response.body()
                     if (body != null) {
+                        // Store the token in Room
+                        userRepository.saveToken(body.data?.accessToken.orEmpty())
                         _loginState.value = LoginState.Success(body)
                     } else {
                         _loginState.value = LoginState.Error("Unknown error")
@@ -44,6 +50,7 @@ class LoginViewModel : ViewModel() {
         }
     }
 }
+
 
 sealed class LoginState {
     object Idle : LoginState()

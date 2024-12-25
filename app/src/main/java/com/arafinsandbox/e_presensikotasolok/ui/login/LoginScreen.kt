@@ -60,7 +60,7 @@ fun LoginScreen(
         ) {
             // Centered Image
             Image(
-                painter = painterResource(id = R.drawable.ic_launcher_foreground),
+                painter = painterResource(id = R.drawable.logo_kominfo),
                 contentDescription = "App Logo",
                 modifier = Modifier.size(128.dp)
             )
