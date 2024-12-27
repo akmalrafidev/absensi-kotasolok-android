@@ -7,10 +7,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.arafinsandbox.e_presensikotasolok.ui.login.LoginScreen
+import com.arafinsandbox.e_presensikotasolok.ui.login.LoginViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.splash_screen.SplashScreen
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(loginViewModel: LoginViewModel) {
     val navController = rememberNavController()
 
     NavHost(
@@ -21,7 +22,11 @@ fun AppNavigation() {
             SplashScreen(navController)
         }
         composable("login") {
-            LoginScreen() // Your Login Screen Composable
+            LoginScreen(loginViewModel, navController) // Your Login Screen Composable
+        }
+        composable("home") { // change it from main to home
+            MainScreen(navController) // Main Screen with BottomNavigationBar
         }
     }
 }
+

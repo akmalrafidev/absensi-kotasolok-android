@@ -7,18 +7,21 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavHostController
 import com.arafinsandbox.e_presensikotasolok.R
 import kotlinx.coroutines.launch
 
 @Composable
 fun LoginScreen(
     loginViewModel: LoginViewModel = viewModel() // Default ViewModel injection
+    , navController: NavHostController
 ) {
     val loginState by loginViewModel.loginState.collectAsState()
     val scope = rememberCoroutineScope()
@@ -26,6 +29,8 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var isPasswordVisible by remember { mutableStateOf(false) }
     var snackbarHostState = remember { SnackbarHostState() }
+
+    val context = LocalContext.current
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -112,7 +117,7 @@ fun LoginScreen(
             // Login Button
             Button(
                 onClick = {
-                    loginViewModel.login(nip, password)
+                    loginViewModel.login(context, nip, password)
                 },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = loginState !is LoginState.Loading
@@ -135,11 +140,17 @@ fun LoginScreen(
         // Handle Login State
         LaunchedEffect(loginState) {
             when (loginState) {
-                is LoginState.Success -> snackbarHostState.showSnackbar("Login successful!")
-                is LoginState.Error -> (loginState as LoginState.Error).message?.let {
-                    snackbarHostState.showSnackbar(
-                        it
-                    )
+                is LoginState.Success -> {
+                    snackbarHostState.showSnackbar("Login successful!")
+                    // Navigate to MainScreen
+                    navController.navigate("home") {
+                        popUpTo("login") { inclusive = true } // Clear backstack
+                    }
+                }
+                is LoginState.Error -> {
+                    (loginState as LoginState.Error).message?.let {
+                        snackbarHostState.showSnackbar(it)
+                    }
                 }
                 else -> {}
             }

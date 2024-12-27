@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+//    id("com.google.devtools.ksp")
 }
 
 android {
@@ -78,10 +79,16 @@ dependencies {
     // Navigation
     implementation ("androidx.navigation:navigation-compose:2.6.0")
 
-    // Room Database
-    val room_version = "2.6.1"
+    // SharedPreferences
+    implementation ("androidx.security:security-crypto:1.1.0-alpha06")
 
+
+    // Room Database
+
+    val room_version = "2.5.0"
     implementation("androidx.room:room-runtime:$room_version")
+    annotationProcessor("androidx.room:room-compiler:$room_version") // Use annotationProcessor
+    // For Kotlin
     implementation("androidx.room:room-ktx:$room_version")
 
 
