@@ -1,49 +1,42 @@
 package com.arafinsandbox.e_presensikotasolok.ui.login
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arafinsandbox.e_presensikotasolok.data.api.LoginRequest
 import com.arafinsandbox.e_presensikotasolok.data.api.RetrofitInstance
-import com.arafinsandbox.e_presensikotasolok.data.model.ErrorResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.LoginResponse
+import com.arafinsandbox.e_presensikotasolok.utils.SharedPreferencesHelper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import retrofit2.HttpException
-import com.google.gson.Gson
 
 class LoginViewModel : ViewModel() {
 
-    private val _loginState = MutableStateFlow<LoginState>(LoginState.Idle)
-    val loginState: StateFlow<LoginState> get() = _loginState
 
-    fun login(nip: String, password: String) {
-        viewModelScope.launch {
-            _loginState.value = LoginState.Loading
-            try {
-                val response = RetrofitInstance.apiService.login(LoginRequest(nip, password))
-                if (response.isSuccessful) {
-                    val body = response.body()
-                    if (body != null) {
-                        _loginState.value = LoginState.Success(body)
+        private val _loginState = MutableStateFlow<LoginState>(LoginState.Idle)
+        val loginState: StateFlow<LoginState> get() = _loginState
+
+        fun login(context: Context, nip: String, password: String) {
+            viewModelScope.launch {
+                _loginState.value = LoginState.Loading
+                try {
+                    val response = RetrofitInstance.apiService.login(LoginRequest(nip, password))
+                    if (response.isSuccessful && response.body()?.data != null) {
+                        val token = response.body()?.data?.accessToken ?: ""
+                        SharedPreferencesHelper.saveAccessToken(context, token)
+                        _loginState.value = LoginState.Success(response.body()!!)
                     } else {
-                        _loginState.value = LoginState.Error("Unknown error")
+                        _loginState.value = LoginState.Error("Invalid credentials")
                     }
-                } else {
-                    val errorBody = response.errorBody()?.string()
-                    val errorResponse = Gson().fromJson(errorBody, ErrorResponse::class.java)
-                    _loginState.value = LoginState.Error(errorResponse.errors.message)
+                } catch (e: Exception) {
+                    _loginState.value = LoginState.Error(e.message ?: "Network error")
                 }
-            } catch (e: Exception) {
-                val message = when (e) {
-                    is HttpException -> "Server error: ${e.message}"
-                    else -> "Network error: ${e.message}"
-                }
-                _loginState.value = LoginState.Error(message)
             }
         }
-    }
+
 }
+
 
 sealed class LoginState {
     object Idle : LoginState()
