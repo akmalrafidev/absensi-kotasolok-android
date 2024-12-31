@@ -82,6 +82,9 @@ dependencies {
     // SharedPreferences
     implementation ("androidx.security:security-crypto:1.1.0-alpha06")
 
+    // Swipefresh
+    implementation ("com.google.accompanist:accompanist-swiperefresh:0.30.1")
+
 
     // Room Database
 
