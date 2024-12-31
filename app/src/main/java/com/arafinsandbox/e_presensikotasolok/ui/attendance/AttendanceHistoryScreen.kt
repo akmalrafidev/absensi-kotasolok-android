@@ -8,9 +8,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.arafinsandbox.e_presensikotasolok.data.model.AttendanceHistoryItem
 import com.arafinsandbox.e_presensikotasolok.utils.formatDateTime
+import com.arafinsandbox.e_presensikotasolok.utils.parseDate
+import com.google.accompanist.swiperefresh.SwipeRefresh
+import com.google.accompanist.swiperefresh.SwipeRefreshState
+import java.util.Calendar
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -19,13 +24,43 @@ fun AttendanceHistoryScreen(
     onRetry: () -> Unit
 ) {
     val attendanceState by viewModel.attendanceState.collectAsState()
+    val isRefreshing = remember { mutableStateOf(false) } // Track refreshing state
+
+    // Filter data as before
+    var fromDate by remember { mutableStateOf("") }
+    var toDate by remember { mutableStateOf("") }
+    val filteredAttendance = remember(attendanceState, fromDate, toDate) {
+        if (attendanceState is AttendanceState.Success) {
+            val data = (attendanceState as AttendanceState.Success).data
+            if (fromDate.isEmpty() || toDate.isEmpty()) {
+                data
+            } else {
+                data.filter { record ->
+                    val entryDate = record.attendanceEntryTime ?: return@filter false
+                    val entryTime = parseDate(entryDate)
+                    val fromTime = parseDate(fromDate)
+                    val toTime = parseDate(toDate)
+                    entryTime in fromTime..toTime
+                }
+            }
+        } else emptyList()
+    }
 
     Scaffold { paddingValues ->
         Column(modifier = Modifier.padding(paddingValues)) {
-            // Add the Attendance History Header
             AttendanceHistoryHeader()
+            // Date range filter UI
+            DateRangeFilter(
+                fromDate = fromDate,
+                toDate = toDate,
+                onFromDateChange = { fromDate = it },
+                onToDateChange = { toDate = it },
+                onClearFilters = {
+                    fromDate = ""
+                    toDate = ""
+                }
+            )
 
-            // Handle attendance state
             when (attendanceState) {
                 is AttendanceState.Loading -> {
                     Box(
@@ -55,29 +90,37 @@ fun AttendanceHistoryScreen(
                     }
                 }
                 is AttendanceState.Success -> {
-                    val data = (attendanceState as AttendanceState.Success).data
-                    if (data.isEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(16.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text("No attendance history available.")
+                    SwipeRefresh(
+                        state = SwipeRefreshState(isRefreshing.value),
+                        onRefresh = {
+                            isRefreshing.value = true
+                            viewModel.fetchAttendanceHistory() // Refresh data
+                            isRefreshing.value = false
                         }
-                    } else {
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 16.dp),
-                            contentPadding = PaddingValues(vertical = 8.dp)
-                        ) {
-                            items(data) { record ->
-                                AttendanceCard(
-                                    record = record,
-                                    onClick = { /* Navigate to detail screen */ }
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
+                    ) {
+                        if (filteredAttendance.isEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("No attendance history available within the selected range.")
+                            }
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp),
+                                contentPadding = PaddingValues(vertical = 8.dp)
+                            ) {
+                                items(filteredAttendance) { record ->
+                                    AttendanceCard(
+                                        record = record,
+                                        onClick = { /* Navigate to detail screen */ }
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                }
                             }
                         }
                     }
@@ -86,6 +129,7 @@ fun AttendanceHistoryScreen(
         }
     }
 }
+
 
 
 @Composable
@@ -129,5 +173,66 @@ fun AttendanceCard(record: AttendanceHistoryItem, onClick: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium
             )
         }
+    }
+}
+
+@Composable
+fun DateRangeFilter(
+    fromDate: String,
+    toDate: String,
+    onFromDateChange: (String) -> Unit,
+    onToDateChange: (String) -> Unit,
+    onClearFilters: () -> Unit // Add callback for clear button
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        // From Date Picker
+        DatePickerButton(
+            label = "From Date",
+            date = fromDate,
+            onDateSelected = onFromDateChange
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+
+        // To Date Picker
+        DatePickerButton(
+            label = "To Date",
+            date = toDate,
+            onDateSelected = onToDateChange
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+
+        // Clear Button
+        OutlinedButton(onClick = onClearFilters) {
+            Text("Clear")
+        }
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DatePickerButton(label: String, date: String, onDateSelected: (String) -> Unit) {
+    val context = LocalContext.current
+    val calendar = Calendar.getInstance()
+    val datePickerDialog = android.app.DatePickerDialog(
+        context,
+        { _, year, month, day ->
+            val selectedDate = "$year-${month + 1}-$day"
+            onDateSelected(selectedDate)
+        },
+        calendar.get(Calendar.YEAR),
+        calendar.get(Calendar.MONTH),
+        calendar.get(Calendar.DAY_OF_MONTH)
+    )
+
+    OutlinedButton(
+        onClick = { datePickerDialog.show() }
+    ) {
+        Text(if (date.isEmpty()) label else date)
     }
 }
