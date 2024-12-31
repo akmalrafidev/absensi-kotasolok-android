@@ -19,68 +19,66 @@ fun AttendanceHistoryScreen(
     onRetry: () -> Unit
 ) {
     val attendanceState by viewModel.attendanceState.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
 
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) }
-    ) { paddingValues ->
-        when (attendanceState) {
-            is AttendanceState.Loading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
-            is AttendanceState.Error -> {
-                val errorMessage = (attendanceState as AttendanceState.Error).message
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(errorMessage)
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Button(onClick = onRetry) {
-                            Text("Retry")
-                        }
-                    }
-                }
-            }
-            is AttendanceState.Success -> {
-                val data = (attendanceState as AttendanceState.Success).data
-                if (data.isEmpty()) {
-                    // Show "Empty List" message
+    Scaffold { paddingValues ->
+        Column(modifier = Modifier.padding(paddingValues)) {
+            // Add the Attendance History Header
+            AttendanceHistoryHeader()
+
+            // Handle attendance state
+            when (attendanceState) {
+                is AttendanceState.Loading -> {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(paddingValues),
+                            .padding(16.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
-                            "No attendance history available.",
-                            style = MaterialTheme.typography.bodyLarge
-                        )
+                        CircularProgressIndicator()
                     }
-                } else {
-                    // Show the list if not empty
-                    LazyColumn(
+                }
+                is AttendanceState.Error -> {
+                    val errorMessage = (attendanceState as AttendanceState.Error).message
+                    Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(paddingValues),
-                        contentPadding = PaddingValues(16.dp)
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        items(data) { record ->
-                            AttendanceCard(
-                                record = record,
-                                onClick = { /* Navigate to detail screen */ }
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(errorMessage)
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Button(onClick = onRetry) {
+                                Text("Retry")
+                            }
+                        }
+                    }
+                }
+                is AttendanceState.Success -> {
+                    val data = (attendanceState as AttendanceState.Success).data
+                    if (data.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("No attendance history available.")
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp),
+                            contentPadding = PaddingValues(vertical = 8.dp)
+                        ) {
+                            items(data) { record ->
+                                AttendanceCard(
+                                    record = record,
+                                    onClick = { /* Navigate to detail screen */ }
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                            }
                         }
                     }
                 }
@@ -90,6 +88,25 @@ fun AttendanceHistoryScreen(
 }
 
 
+@Composable
+fun AttendanceHistoryHeader() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Text(
+            text = "Riwayat Absensi",
+            style = MaterialTheme.typography.headlineMedium // Adjust typography as needed
+        )
+        Spacer(modifier = Modifier.height(4.dp)) // Small spacing between heading and subheading
+        Text(
+            text = "Daftar riwayat absensi yang telah terdaftar",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant // Subtle color for subheading
+        )
+    }
+}
 
 @Composable
 fun AttendanceCard(record: AttendanceHistoryItem, onClick: () -> Unit) {

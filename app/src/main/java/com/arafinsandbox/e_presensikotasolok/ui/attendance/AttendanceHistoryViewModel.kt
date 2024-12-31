@@ -52,8 +52,9 @@ class AttendanceViewModel(private val context: Context) : ViewModel() {
                 }
 
             } catch (e: Exception) {
-                Log.e("AttendanceViewModel", "Error fetching attendance history: ${e.message}")
-                _attendanceState.value = AttendanceState.Error(e.message ?: "Unknown error")
+                Log.e("AttendanceViewModel", "Error fetching attendance history. Please try again")
+//                _attendanceState.value = AttendanceState.Error(e.message ?: "Unknown error")
+                _attendanceState.value = AttendanceState.Error("Error fetching attendance history. Please try again")
             }
         }
     }
