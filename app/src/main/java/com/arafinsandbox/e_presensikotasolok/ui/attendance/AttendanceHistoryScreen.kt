@@ -9,21 +9,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.compose.rememberNavController
-import com.arafinsandbox.e_presensikotasolok.data.model.AttendanceHistoryRecord
+import com.arafinsandbox.e_presensikotasolok.data.model.AttendanceHistoryItem
 import com.arafinsandbox.e_presensikotasolok.utils.formatDateTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AttendanceHistoryScreen(
     viewModel: AttendanceViewModel,
-    onRetry: () -> Unit // Retry callback
+    onRetry: () -> Unit
 ) {
     val attendanceState by viewModel.attendanceState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val navController = rememberNavController()
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -58,19 +54,34 @@ fun AttendanceHistoryScreen(
             }
             is AttendanceState.Success -> {
                 val data = (attendanceState as AttendanceState.Success).data
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentPadding = PaddingValues(16.dp)
-                ) {
-                    items(data) { record ->
-                        AttendanceCard(
-                            record = record,
-                            onClick = { navController.navigate("attendance_detail/${record.attendanceId}") }
+                if (data.isEmpty()) {
+                    // Show "Empty List" message
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            "No attendance history available.",
+                            style = MaterialTheme.typography.bodyLarge
                         )
-
-                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                } else {
+                    // Show the list if not empty
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues),
+                        contentPadding = PaddingValues(16.dp)
+                    ) {
+                        items(data) { record ->
+                            AttendanceCard(
+                                record = record,
+                                onClick = { /* Navigate to detail screen */ }
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
                     }
                 }
             }
@@ -79,8 +90,9 @@ fun AttendanceHistoryScreen(
 }
 
 
+
 @Composable
-fun AttendanceCard(record: AttendanceHistoryRecord, onClick: () -> Unit) {
+fun AttendanceCard(record: AttendanceHistoryItem, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()

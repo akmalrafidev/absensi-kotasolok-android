@@ -22,8 +22,8 @@ class LoginViewModel : ViewModel() {
                 _loginState.value = LoginState.Loading
                 try {
                     val response = RetrofitInstance.apiService.login(LoginRequest(nip, password))
-                    if (response.isSuccessful && response.body()?.data != null) {
-                        val token = response.body()?.data?.accessToken ?: ""
+                    if (response.isSuccessful && response.body()?.loginResponseData != null) {
+                        val token = response.body()?.loginResponseData?.accessToken ?: ""
                         SharedPreferencesHelper.saveAccessToken(context, token)
                         _loginState.value = LoginState.Success(response.body()!!)
                     } else {
