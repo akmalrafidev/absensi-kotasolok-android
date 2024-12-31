@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName
 data class LoginResponse(
 
 	@field:SerializedName("data")
-	val data: Data? = null,
+	val loginResponseData: LoginResponseData? = null,
 
 	@field:SerializedName("message")
 	val message: String? = null,
@@ -14,7 +14,7 @@ data class LoginResponse(
 	val status: String? = null
 )
 
-data class Data(
+data class LoginResponseData(
 
 	@field:SerializedName("access_token")
 	val accessToken: String? = null,

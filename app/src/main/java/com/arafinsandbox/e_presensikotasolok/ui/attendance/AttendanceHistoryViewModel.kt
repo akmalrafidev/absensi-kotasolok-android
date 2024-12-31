@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.arafinsandbox.e_presensikotasolok.data.api.RetrofitInstance
-import com.arafinsandbox.e_presensikotasolok.data.model.AttendanceHistoryRecord
+import com.arafinsandbox.e_presensikotasolok.data.model.AttendanceHistoryItem
 import com.arafinsandbox.e_presensikotasolok.utils.SharedPreferencesHelper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -45,11 +45,12 @@ class AttendanceViewModel(private val context: Context) : ViewModel() {
                 // Make the API call
                 val response = RetrofitInstance.apiService.getAttendanceHistory("Bearer $token")
                 if (response.isSuccessful && response.body() != null) {
-                    _attendanceState.value = AttendanceState.Success(response.body()!!.data as List<AttendanceHistoryRecord>)
+                    _attendanceState.value = AttendanceState.Success((response.body()!!.userAttendanceHistoryData?.attendanceHistory ?: emptyList()) as List<AttendanceHistoryItem>)
                 } else {
                     Log.e("AttendanceViewModel", "Failed to fetch attendance history: ${response.code()}")
                     _attendanceState.value = AttendanceState.Error("Failed to load data.")
                 }
+
             } catch (e: Exception) {
                 Log.e("AttendanceViewModel", "Error fetching attendance history: ${e.message}")
                 _attendanceState.value = AttendanceState.Error(e.message ?: "Unknown error")
@@ -60,7 +61,7 @@ class AttendanceViewModel(private val context: Context) : ViewModel() {
 
 sealed class AttendanceState {
     object Loading : AttendanceState()
-    data class Success(val data: List<AttendanceHistoryRecord>) : AttendanceState()
+    data class Success(val data: List<AttendanceHistoryItem>) : AttendanceState()
     data class Error(val message: String) : AttendanceState()
 }
 
