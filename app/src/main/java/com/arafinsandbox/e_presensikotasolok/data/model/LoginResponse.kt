@@ -23,10 +23,10 @@ data class Data(
 	val tokenType: String? = null,
 
 	@field:SerializedName("user")
-	val user: User? = null
+	val loginResponseUser: LoginResponseUser? = null
 )
 
-data class User(
+data class LoginResponseUser(
 
 	@field:SerializedName("user_nip")
 	val userNip: String? = null,

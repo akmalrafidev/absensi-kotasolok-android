@@ -34,3 +34,4 @@ fun BottomNavBar(navController: NavController) {
         }
     }
 }
+
