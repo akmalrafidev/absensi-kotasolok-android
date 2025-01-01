@@ -1,5 +1,6 @@
 package com.arafinsandbox.e_presensikotasolok.data.api
 
+import com.arafinsandbox.e_presensikotasolok.data.model.DetailUserAttendanceHistoryResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.LoginResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.UserAttendanceHistoryResponse
 import retrofit2.http.Body
@@ -7,6 +8,7 @@ import retrofit2.http.POST
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.Path
 
 data class LoginRequest(val user_nip: String, val user_password: String)
 //data class LoginResponse(val success: Boolean, val message: String, val token: String?)
@@ -19,6 +21,12 @@ interface ApiService {
     suspend fun getAttendanceHistory(
         @Header("Authorization") token: String // Pass token in Authorization header
     ): Response<UserAttendanceHistoryResponse>
+
+    @GET("attendance-history-by-id/{attendanceId}")
+    suspend fun getAttendanceDetail(
+        @Path("attendanceId") attendanceId: Int,
+        @Header("Authorization") token: String // Add Authorization header
+    ): Response<DetailUserAttendanceHistoryResponse>
 
     @GET("validate-token")
     suspend fun validateToken(

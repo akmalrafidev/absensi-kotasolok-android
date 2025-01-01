@@ -1,5 +1,6 @@
 package com.arafinsandbox.e_presensikotasolok
 
+import TokenValidator
 import android.util.Log
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -9,7 +10,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,6 +17,7 @@ import androidx.navigation.compose.rememberNavController
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceHistoryScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModelFactory
+import com.arafinsandbox.e_presensikotasolok.ui.attendance.DetailAttendanceScreen
 import com.arafinsandbox.e_presensikotasolok.ui.navigationbar.BottomNavBar
 import com.arafinsandbox.e_presensikotasolok.utils.SharedPreferencesHelper
 
@@ -29,6 +30,8 @@ fun MainScreen(navController: NavHostController) {
     val attendanceViewModel: AttendanceViewModel = viewModel(
         factory = AttendanceViewModelFactory(context)
     )
+
+
 
     LaunchedEffect(Unit) {
         val isValidToken = TokenValidator.validateToken(context)
@@ -53,13 +56,19 @@ fun MainScreen(navController: NavHostController) {
             composable("attendance") {
                 AttendanceHistoryScreen(
                     viewModel = attendanceViewModel, // Replace with your ViewModel setup
-                    onRetry = { attendanceViewModel.fetchAttendanceHistory() }
+                    onRetry = { attendanceViewModel.fetchAttendanceHistory() },
+                    navController = nestedNavController
                 )
             }
             composable("attendance_detail/{attendanceId}") { backStackEntry ->
-                val attendanceId = backStackEntry.arguments?.getString("attendanceId")
-                Text("Detail Screen for Attendance ID: $attendanceId")
+                val attendanceId = backStackEntry.arguments?.getString("attendanceId")?.toIntOrNull()
+                if (attendanceId != null) {
+                    DetailAttendanceScreen(attendanceId = attendanceId)
+                } else {
+                    Text("Invalid Attendance ID")
+                }
             }
+
 
             composable("profile") { Text("Profile Screen") }
         }

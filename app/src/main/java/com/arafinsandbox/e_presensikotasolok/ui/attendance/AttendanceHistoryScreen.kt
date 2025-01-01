@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import com.arafinsandbox.e_presensikotasolok.data.model.AttendanceHistoryItem
 import com.arafinsandbox.e_presensikotasolok.utils.formatDateTime
 import com.arafinsandbox.e_presensikotasolok.utils.parseDate
@@ -21,7 +22,9 @@ import java.util.Calendar
 @Composable
 fun AttendanceHistoryScreen(
     viewModel: AttendanceViewModel,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+//    onNavigateToDetail: (AttendanceHistoryItem) -> Unit
+    navController: NavController
 ) {
     val attendanceState by viewModel.attendanceState.collectAsState()
     val isRefreshing = remember { mutableStateOf(false) } // Track refreshing state
@@ -117,7 +120,7 @@ fun AttendanceHistoryScreen(
                                 items(filteredAttendance) { record ->
                                     AttendanceCard(
                                         record = record,
-                                        onClick = { /* Navigate to detail screen */ }
+                                        onClick = { navController.navigate("attendance_detail/${record.attendanceId}") }
                                     )
                                     Spacer(modifier = Modifier.height(8.dp))
                                 }
