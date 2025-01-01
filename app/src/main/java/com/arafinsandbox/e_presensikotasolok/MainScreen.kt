@@ -1,5 +1,6 @@
 package com.arafinsandbox.e_presensikotasolok
 
+import TokenValidator
 import android.util.Log
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -9,19 +10,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.arafinsandbox.e_presensikotasolok.data.model.AttendanceHistoryItem
-import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceDetailScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceHistoryScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModelFactory
+import com.arafinsandbox.e_presensikotasolok.ui.attendance.DetailAttendanceScreen
 import com.arafinsandbox.e_presensikotasolok.ui.navigationbar.BottomNavBar
 import com.arafinsandbox.e_presensikotasolok.utils.SharedPreferencesHelper
-import com.google.gson.Gson
 
 @Composable
 fun MainScreen(navController: NavHostController) {
@@ -59,22 +57,18 @@ fun MainScreen(navController: NavHostController) {
                 AttendanceHistoryScreen(
                     viewModel = attendanceViewModel, // Replace with your ViewModel setup
                     onRetry = { attendanceViewModel.fetchAttendanceHistory() },
-                    onNavigateToDetail = { record ->
-                        navController.currentBackStackEntry?.savedStateHandle?.set("record", record)
-                        navController.navigate("attendance_detail")
-                    }
+                    navController = nestedNavController
                 )
             }
-//            composable("attendance_detail/{attendanceId}") { backStackEntry ->
-//                val attendanceId = backStackEntry.arguments?.getString("attendanceId")
-//                Text("Detail Screen for Attendance ID: $attendanceId")
-//            }
-            composable("attendance_detail") {
-                val record = navController.previousBackStackEntry?.savedStateHandle?.get<AttendanceHistoryItem>("record")
-                record?.let {
-                    AttendanceDetailScreen(record = it)
+            composable("attendance_detail/{attendanceId}") { backStackEntry ->
+                val attendanceId = backStackEntry.arguments?.getString("attendanceId")?.toIntOrNull()
+                if (attendanceId != null) {
+                    DetailAttendanceScreen(attendanceId = attendanceId)
+                } else {
+                    Text("Invalid Attendance ID")
                 }
             }
+
 
             composable("profile") { Text("Profile Screen") }
         }
