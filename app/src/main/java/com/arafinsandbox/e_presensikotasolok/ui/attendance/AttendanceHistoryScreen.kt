@@ -21,7 +21,8 @@ import java.util.Calendar
 @Composable
 fun AttendanceHistoryScreen(
     viewModel: AttendanceViewModel,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onNavigateToDetail: (AttendanceHistoryItem) -> Unit
 ) {
     val attendanceState by viewModel.attendanceState.collectAsState()
     val isRefreshing = remember { mutableStateOf(false) } // Track refreshing state
@@ -117,7 +118,7 @@ fun AttendanceHistoryScreen(
                                 items(filteredAttendance) { record ->
                                     AttendanceCard(
                                         record = record,
-                                        onClick = { /* Navigate to detail screen */ }
+                                        onClick = { onNavigateToDetail(record) }
                                     )
                                     Spacer(modifier = Modifier.height(8.dp))
                                 }
