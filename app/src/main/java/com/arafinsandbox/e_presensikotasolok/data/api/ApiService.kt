@@ -2,7 +2,9 @@ package com.arafinsandbox.e_presensikotasolok.data.api
 
 import com.arafinsandbox.e_presensikotasolok.data.model.DetailUserAttendanceHistoryResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.LoginResponse
+import com.arafinsandbox.e_presensikotasolok.data.model.LogoutResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.UserAttendanceHistoryResponse
+import com.arafinsandbox.e_presensikotasolok.data.model.UserDataResponse
 import retrofit2.http.Body
 import retrofit2.http.POST
 import retrofit2.Response
@@ -27,6 +29,16 @@ interface ApiService {
         @Path("attendanceId") attendanceId: Int,
         @Header("Authorization") token: String // Add Authorization header
     ): Response<DetailUserAttendanceHistoryResponse>
+
+    @GET("user/by-token")
+    suspend fun getUserData(
+        @Header("Authorization") token: String // Add Authorization header
+    ): Response<UserDataResponse>
+
+    @GET("logout")
+    suspend fun userLogout(
+        @Header("Authorization") token: String // Add Authorization header
+    ): Response<LogoutResponse>
 
     @GET("validate-token")
     suspend fun validateToken(

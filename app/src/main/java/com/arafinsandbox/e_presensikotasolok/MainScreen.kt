@@ -18,7 +18,12 @@ import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceHistoryScre
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.DetailAttendanceScreen
+import com.arafinsandbox.e_presensikotasolok.ui.login.LoginScreen
+import com.arafinsandbox.e_presensikotasolok.ui.login.LoginViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.navigationbar.BottomNavBar
+import com.arafinsandbox.e_presensikotasolok.ui.profile.ProfileScreen
+import com.arafinsandbox.e_presensikotasolok.ui.profile.ProfileViewModel
+import com.arafinsandbox.e_presensikotasolok.ui.profile.ProfileViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.utils.SharedPreferencesHelper
 
 @Composable
@@ -31,7 +36,11 @@ fun MainScreen(navController: NavHostController) {
         factory = AttendanceViewModelFactory(context)
     )
 
+    val profileViewModel: ProfileViewModel = viewModel(
+        factory = ProfileViewModelFactory(context)
+    )
 
+    val loginViewModel: LoginViewModel = viewModel()
 
     LaunchedEffect(Unit) {
         val isValidToken = TokenValidator.validateToken(context)
@@ -52,6 +61,9 @@ fun MainScreen(navController: NavHostController) {
             startDestination = "home",
             modifier = Modifier.padding(paddingValues)
         ) {
+            composable("login") {
+                LoginScreen(loginViewModel, navController) // Your Login Screen Composable
+            }
             composable("home") { Text("Home Screen") }
             composable("attendance") {
                 AttendanceHistoryScreen(
@@ -70,7 +82,13 @@ fun MainScreen(navController: NavHostController) {
             }
 
 
-            composable("profile") { Text("Profile Screen") }
+            composable("profile") {
+                ProfileScreen(
+                    profileViewModel =profileViewModel,
+                    navController = nestedNavController
+
+                )
+            }
         }
     }
 }

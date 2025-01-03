@@ -85,6 +85,9 @@ dependencies {
     // Swipefresh
     implementation ("com.google.accompanist:accompanist-swiperefresh:0.30.1")
 
+    // Coil
+    implementation ("io.coil-kt:coil-compose:2.2.2")
+
 
     // Room Database
 
