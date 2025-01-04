@@ -129,9 +129,9 @@ fun ProfileScreen(
                             showLogoutDialog = false
                             profileViewModel.logout(
                                 onLogoutSuccess = {
-                                    // Navigate to login screen
+                                    // Clear the entire back stack and navigate to the login screen
                                     navController.navigate("login") {
-                                        popUpTo(0) // Clear back stack
+                                        popUpTo(0) { inclusive = true } // Clears all back stack entries
                                     }
                                 },
                                 onLogoutError = { message ->
@@ -142,6 +142,7 @@ fun ProfileScreen(
                     ) {
                         Text("Logout")
                     }
+
                 },
                 dismissButton = {
                     TextButton(onClick = { showLogoutDialog = false }) {
