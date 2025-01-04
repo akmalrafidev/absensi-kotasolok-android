@@ -129,11 +129,10 @@ fun ProfileScreen(
                             showLogoutDialog = false
                             profileViewModel.logout(
                                 onLogoutSuccess = {
-                                    // Navigate to login screen
+                                    // Clear the entire back stack and navigate to the login screen
                                     navController.navigate("login") {
-                                        popUpTo("splash") { inclusive = true } // Clears the stack including MainScreen
+                                        popUpTo(0) { inclusive = true } // Clears all back stack entries
                                     }
-
                                 },
                                 onLogoutError = { message ->
                                     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
@@ -143,6 +142,7 @@ fun ProfileScreen(
                     ) {
                         Text("Logout")
                     }
+
                 },
                 dismissButton = {
                     TextButton(onClick = { showLogoutDialog = false }) {
