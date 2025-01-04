@@ -131,8 +131,9 @@ fun ProfileScreen(
                                 onLogoutSuccess = {
                                     // Navigate to login screen
                                     navController.navigate("login") {
-                                        popUpTo(0) // Clear back stack
+                                        popUpTo("splash") { inclusive = true } // Clears the stack including MainScreen
                                     }
+
                                 },
                                 onLogoutError = { message ->
                                     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()

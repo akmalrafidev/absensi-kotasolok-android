@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceHistoryScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModel
@@ -27,49 +28,46 @@ import com.arafinsandbox.e_presensikotasolok.ui.profile.ProfileViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.utils.SharedPreferencesHelper
 
 @Composable
-fun MainScreen(navController: NavHostController) {
-    // Create a new NavController for the nested navigation graph
-    val nestedNavController = rememberNavController()
+fun MainScreen() {
+    val navController = rememberNavController()
     val context = LocalContext.current
 
-    val attendanceViewModel: AttendanceViewModel = viewModel(
-        factory = AttendanceViewModelFactory(context)
-    )
+    val attendanceViewModel: AttendanceViewModel = viewModel(factory = AttendanceViewModelFactory(context))
+    val profileViewModel: ProfileViewModel = viewModel(factory = ProfileViewModelFactory(context))
 
-    val profileViewModel: ProfileViewModel = viewModel(
-        factory = ProfileViewModelFactory(context)
-    )
-
-    val loginViewModel: LoginViewModel = viewModel()
-
+    // Observe token validity
     LaunchedEffect(Unit) {
         val isValidToken = TokenValidator.validateToken(context)
         if (!isValidToken) {
             Log.e("MainScreen", "Token is invalid. Redirecting to login...")
             SharedPreferencesHelper.clearAccessToken(context)
             navController.navigate("login") {
-                popUpTo("home") { inclusive = true }
+                popUpTo("splash") { inclusive = true } // Clear stack up to the root splash
             }
         }
     }
 
+    // Observe current route for BottomNavigationBar visibility
+    val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
+
     Scaffold(
-        bottomBar = { BottomNavBar(nestedNavController) }
+        bottomBar = {
+            if (currentRoute in listOf("home", "attendance", "profile")) {
+                BottomNavBar(navController)
+            }
+        }
     ) { paddingValues ->
         NavHost(
-            navController = nestedNavController,
+            navController = navController, // Use the root NavController
             startDestination = "home",
             modifier = Modifier.padding(paddingValues)
         ) {
-            composable("login") {
-                LoginScreen(loginViewModel, navController) // Your Login Screen Composable
-            }
             composable("home") { Text("Home Screen") }
             composable("attendance") {
                 AttendanceHistoryScreen(
-                    viewModel = attendanceViewModel, // Replace with your ViewModel setup
+                    viewModel = attendanceViewModel,
                     onRetry = { attendanceViewModel.fetchAttendanceHistory() },
-                    navController = nestedNavController
+                    navController = navController
                 )
             }
             composable("attendance_detail/{attendanceId}") { backStackEntry ->
@@ -80,15 +78,14 @@ fun MainScreen(navController: NavHostController) {
                     Text("Invalid Attendance ID")
                 }
             }
-
-
             composable("profile") {
                 ProfileScreen(
-                    profileViewModel =profileViewModel,
-                    navController = nestedNavController
-
+                    profileViewModel = profileViewModel,
+                    navController = navController
                 )
             }
         }
     }
 }
+
+

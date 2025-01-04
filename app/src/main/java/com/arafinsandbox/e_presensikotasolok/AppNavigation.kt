@@ -12,21 +12,20 @@ import com.arafinsandbox.e_presensikotasolok.ui.splash_screen.SplashScreen
 
 @Composable
 fun AppNavigation(loginViewModel: LoginViewModel) {
-    val navController = rememberNavController()
+    val navController = rememberNavController() // Create the root NavController
 
     NavHost(
         navController = navController,
-        startDestination = "splash" // Start with the Splash Screen
+        startDestination = "splash"
     ) {
         composable("splash") {
             SplashScreen(navController)
         }
         composable("login") {
-            LoginScreen(loginViewModel, navController) // Your Login Screen Composable
+            LoginScreen(loginViewModel, navController)
         }
-        composable("home") { // change it from main to home
-            MainScreen(navController) // Main Screen with BottomNavigationBar
+        composable("home") {
+            MainScreen() // Pass the root NavController to MainScreen
         }
     }
 }
-
