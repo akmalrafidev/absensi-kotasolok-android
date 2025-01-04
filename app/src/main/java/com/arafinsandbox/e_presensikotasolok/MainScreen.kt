@@ -17,6 +17,7 @@ import androidx.navigation.compose.rememberNavController
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceHistoryScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModelFactory
+import com.arafinsandbox.e_presensikotasolok.ui.attendance.DetailAttendanceScreen
 import com.arafinsandbox.e_presensikotasolok.ui.login.LoginScreen
 import com.arafinsandbox.e_presensikotasolok.ui.navigationbar.BottomNavBar
 import com.arafinsandbox.e_presensikotasolok.ui.profile.ProfileScreen
@@ -67,6 +68,14 @@ fun MainScreen() {
                     onRetry = { attendanceViewModel.fetchAttendanceHistory() },
                     navController = nestedNavController
                 )
+            }
+            composable("attendance_detail/{attendanceId}") { backStackEntry ->
+                val attendanceId = backStackEntry.arguments?.getString("attendanceId")?.toIntOrNull()
+                if (attendanceId != null) {
+                    DetailAttendanceScreen(attendanceId = attendanceId)
+                } else {
+                    Text("Invalid Attendance ID")
+                }
             }
             composable("profile") {
                 ProfileScreen(
