@@ -18,6 +18,9 @@ import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceHistoryScre
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.DetailAttendanceScreen
+import com.arafinsandbox.e_presensikotasolok.ui.leave_history.LeaveScreen
+import com.arafinsandbox.e_presensikotasolok.ui.leave_history.LeaveViewModel
+import com.arafinsandbox.e_presensikotasolok.ui.leave_history.LeaveViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.ui.login.LoginScreen
 import com.arafinsandbox.e_presensikotasolok.ui.navigationbar.BottomNavBar
 import com.arafinsandbox.e_presensikotasolok.ui.profile.ProfileScreen
@@ -32,6 +35,7 @@ fun MainScreen() {
 
     val attendanceViewModel: AttendanceViewModel = viewModel(factory = AttendanceViewModelFactory(context))
     val profileViewModel: ProfileViewModel = viewModel(factory = ProfileViewModelFactory(context))
+    val leaveViewModel: LeaveViewModel = viewModel(factory = LeaveViewModelFactory(context))
 
     // Observe token validity
     LaunchedEffect(Unit) {
@@ -80,6 +84,12 @@ fun MainScreen() {
             composable("profile") {
                 ProfileScreen(
                     profileViewModel = profileViewModel,
+                    navController = nestedNavController
+                )
+            }
+            composable("leave") {
+                LeaveScreen(
+                    leaveViewModel = leaveViewModel,
                     navController = nestedNavController
                 )
             }
