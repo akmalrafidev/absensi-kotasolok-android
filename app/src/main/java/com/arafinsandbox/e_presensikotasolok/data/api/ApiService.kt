@@ -5,6 +5,7 @@ import com.arafinsandbox.e_presensikotasolok.data.model.LoginResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.LogoutResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.UserAttendanceHistoryResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.UserDataResponse
+import com.arafinsandbox.e_presensikotasolok.data.model.UserLeaveDataResponse
 import retrofit2.http.Body
 import retrofit2.http.POST
 import retrofit2.Response
@@ -29,6 +30,11 @@ interface ApiService {
         @Path("attendanceId") attendanceId: Int,
         @Header("Authorization") token: String // Add Authorization header
     ): Response<DetailUserAttendanceHistoryResponse>
+
+    @GET("leave/user-history-mobile")
+    suspend fun getUserLeaveData(
+        @Header("Authorization") token: String // Add Authorization header
+    ): Response<UserLeaveDataResponse>
 
     @GET("user/by-token")
     suspend fun getUserData(

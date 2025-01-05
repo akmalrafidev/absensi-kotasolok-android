@@ -101,7 +101,9 @@ fun ProfileScreen(
                     ProfileContent(
                         modifier = Modifier.padding(paddingValues),
                         data = data,
-                        onLeavesClick = { /* Handle Leaves */ },
+                        onLeavesClick = {
+                            navController.navigate("leave")
+                        },
                         onLogoutClick = { showLogoutDialog = true } // Show confirmation dialog
                     )
                 } else {
