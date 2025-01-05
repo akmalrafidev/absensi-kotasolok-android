@@ -19,6 +19,9 @@ import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.DetailAttendanceScreen
 import com.arafinsandbox.e_presensikotasolok.ui.leave_history.LeaveScreen
+import com.arafinsandbox.e_presensikotasolok.ui.leave_history.LeaveSubmissionFormScreen
+import com.arafinsandbox.e_presensikotasolok.ui.leave_history.LeaveSubmissionViewModel
+import com.arafinsandbox.e_presensikotasolok.ui.leave_history.LeaveSubmissionViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.ui.leave_history.LeaveViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.leave_history.LeaveViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.ui.login.LoginScreen
@@ -36,6 +39,7 @@ fun MainScreen() {
     val attendanceViewModel: AttendanceViewModel = viewModel(factory = AttendanceViewModelFactory(context))
     val profileViewModel: ProfileViewModel = viewModel(factory = ProfileViewModelFactory(context))
     val leaveViewModel: LeaveViewModel = viewModel(factory = LeaveViewModelFactory(context))
+    val leaveSubmissionViewModel: LeaveSubmissionViewModel = viewModel(factory = LeaveSubmissionViewModelFactory(context))
 
     // Observe token validity
     LaunchedEffect(Unit) {
@@ -90,6 +94,12 @@ fun MainScreen() {
             composable("leave") {
                 LeaveScreen(
                     leaveViewModel = leaveViewModel,
+                    navController = nestedNavController
+                )
+            }
+            composable("leave_submission") {
+                LeaveSubmissionFormScreen(
+                    leaveSubmissionViewModel = leaveSubmissionViewModel,
                     navController = nestedNavController
                 )
             }
