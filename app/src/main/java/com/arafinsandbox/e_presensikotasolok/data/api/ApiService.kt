@@ -1,6 +1,8 @@
 package com.arafinsandbox.e_presensikotasolok.data.api
 
 import com.arafinsandbox.e_presensikotasolok.data.model.DetailUserAttendanceHistoryResponse
+import com.arafinsandbox.e_presensikotasolok.data.model.GenericResponse
+import com.arafinsandbox.e_presensikotasolok.data.model.LeaveRequest
 import com.arafinsandbox.e_presensikotasolok.data.model.LoginResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.LogoutResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.UserAttendanceHistoryResponse
@@ -35,6 +37,13 @@ interface ApiService {
     suspend fun getUserLeaveData(
         @Header("Authorization") token: String // Add Authorization header
     ): Response<UserLeaveDataResponse>
+
+    @POST("leave/request")
+    suspend fun submitLeaveRequest(
+        @Header("Authorization") token: String,
+        @Body leaveRequest: LeaveRequest
+    ): Response<GenericResponse>
+
 
     @GET("user/by-token")
     suspend fun getUserData(
