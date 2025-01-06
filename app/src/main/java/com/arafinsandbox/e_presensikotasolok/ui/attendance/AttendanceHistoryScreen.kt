@@ -108,7 +108,7 @@ fun AttendanceHistoryScreen(
                                     .padding(16.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("No attendance history available within the selected range.")
+                                Text("Data riwayat kehadiran tidak tersedia.")
                             }
                         } else {
                             LazyColumn(
