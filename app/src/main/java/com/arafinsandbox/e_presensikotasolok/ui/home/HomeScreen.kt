@@ -1,6 +1,8 @@
 package com.arafinsandbox.e_presensikotasolok.ui.home
 
 import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,7 +51,9 @@ import java.util.Locale
 @Composable
 fun HomeScreen(
     homeViewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory(LocalContext.current)),
-    navController: NavController
+    navController: NavController,
+    onPermissionsDenied: () -> Unit, // Callback for denied permissions
+    onPermissionsGranted: () -> Unit // Callback for granted permissions
 ) {
     val homeState by homeViewModel.homeState.collectAsState()
     val context = LocalContext.current
@@ -60,10 +64,27 @@ fun HomeScreen(
         homeViewModel.fetchHomeData()
     }
 
+
+    // Launcher for requesting multiple permissions
+    val permissionsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val allPermissionsGranted = permissions.all { it.value }
+        if (allPermissionsGranted) {
+            Log.d("AttendanceScreen", "All permissions granted")
+            onPermissionsGranted() // Call granted callback
+        } else {
+            Log.e("AttendanceScreen", "Some permissions denied")
+            onPermissionsDenied() // Call denied callback
+        }
+    }
+
     Scaffold(
         topBar = { TopAppBar(title = { Text("Home") }) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { /* Navigate to Attendance Screen */ }) {
+            FloatingActionButton(onClick = {
+                navController.navigate("attendance_feature")
+            }) {
                 Icon(Icons.Default.Check, contentDescription = "Take Attendance")
             }
         }
