@@ -18,6 +18,9 @@ import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceHistoryScre
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.DetailAttendanceScreen
+import com.arafinsandbox.e_presensikotasolok.ui.home.HomeScreen
+import com.arafinsandbox.e_presensikotasolok.ui.home.HomeViewModel
+import com.arafinsandbox.e_presensikotasolok.ui.home.HomeViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.ui.leave_history.LeaveScreen
 import com.arafinsandbox.e_presensikotasolok.ui.leave_history.LeaveSubmissionFormScreen
 import com.arafinsandbox.e_presensikotasolok.ui.leave_history.LeaveSubmissionViewModel
@@ -39,6 +42,7 @@ fun MainScreen() {
     val attendanceViewModel: AttendanceViewModel = viewModel(factory = AttendanceViewModelFactory(context))
     val profileViewModel: ProfileViewModel = viewModel(factory = ProfileViewModelFactory(context))
     val leaveViewModel: LeaveViewModel = viewModel(factory = LeaveViewModelFactory(context))
+    val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory(context))
     val leaveSubmissionViewModel: LeaveSubmissionViewModel = viewModel(factory = LeaveSubmissionViewModelFactory(context))
 
     // Observe token validity
@@ -69,7 +73,10 @@ fun MainScreen() {
             startDestination = "home",
             modifier = Modifier.padding(paddingValues)
         ) {
-            composable("home") { Text("Home Screen") }
+            composable("home") { HomeScreen(
+                homeViewModel = homeViewModel,
+                navController = nestedNavController
+            ) }
             composable("attendance") {
                 AttendanceHistoryScreen(
                     viewModel = attendanceViewModel,
@@ -85,6 +92,12 @@ fun MainScreen() {
                     Text("Invalid Attendance ID")
                 }
             }
+//            composable("home_screen") {
+//                HomeScreen(
+//                    homeViewModel = homeViewModel,
+//                    navController = nestedNavController
+//                )
+//            }
             composable("profile") {
                 ProfileScreen(
                     profileViewModel = profileViewModel,

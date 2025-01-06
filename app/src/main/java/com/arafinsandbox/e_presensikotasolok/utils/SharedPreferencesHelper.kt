@@ -1,6 +1,7 @@
 package com.arafinsandbox.e_presensikotasolok.utils
 
 import android.content.Context
+import android.util.Log
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKeys
 
@@ -25,6 +26,8 @@ object SharedPreferencesHelper {
 
     fun getAccessToken(context: Context): String? {
         val prefs = getPreferences(context)
+
+        Log.d("SharedPreferencesHelper", "Access token retrieved: $prefs")
         return prefs.getString(KEY_ACCESS_TOKEN, null)
     }
 
