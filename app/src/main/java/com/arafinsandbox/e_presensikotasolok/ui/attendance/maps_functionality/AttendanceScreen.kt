@@ -1,6 +1,8 @@
 package com.arafinsandbox.e_presensikotasolok.ui.attendance.maps_functionality
 
+import android.Manifest
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -23,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.SphericalUtil
@@ -42,15 +46,35 @@ fun AttendanceScreen(
     onNavigateToQrScan: () -> Unit,
     onNavigateToForm: () -> Unit
 ) {
+    val context = LocalContext.current
     var userLatLng by remember { mutableStateOf<LatLng?>(null) }
+    var withinGeofence by remember { mutableStateOf(false) }
 
-    // Dynamically calculate withinGeofence state based on userLatLng
-    val withinGeofence by remember(userLatLng) {
-        derivedStateOf {
-            userLatLng?.let {
-                SphericalUtil.computeDistanceBetween(it, officeLatLng) <= 15
-            } ?: false
+    // Initialize FusedLocationHelper
+    val fusedLocationHelper = remember { FusedLocationHelper(context) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (!isGranted) {
+            Toast.makeText(context, "Location permission denied", Toast.LENGTH_SHORT).show()
         }
+    }
+
+
+    // Start location updates when the screen loads
+    LaunchedEffect(Unit) {
+        permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        fusedLocationHelper.startLocationUpdates(
+            onLocationUpdated = { location ->
+                userLatLng = location
+                withinGeofence = SphericalUtil.computeDistanceBetween(location, officeLatLng) <= 15
+                Log.d("AttendanceScreen", "User location updated: $location, Within geofence: $withinGeofence")
+            },
+            onError = { error ->
+                Log.e("AttendanceScreen", "Location error: $error")
+            }
+        )
     }
 
     Scaffold(
@@ -70,10 +94,7 @@ fun AttendanceScreen(
                 GoogleMapSection(
                     officeLatLng = officeLatLng,
                     userLatLng = userLatLng,
-                    onLocationUpdated = { newLocation ->
-                        Log.d("AttendanceScreen", "User location updated: $newLocation")
-                        userLatLng = newLocation // Update user's location state
-                    }
+                    onLocationUpdated = {} // Location is now managed by FusedLocationHelper
                 )
             }
 
@@ -89,12 +110,11 @@ fun AttendanceScreen(
                 Button(
                     onClick = {
                         userLatLng?.let {
-                            Log.d("AttendanceScreen", "User's location acquired: $it")
                             onLocationAcquired(it)
                             onNavigateToQrScan()
                         }
                     },
-                    enabled = withinGeofence, // Dynamically enable/disable based on geofence
+                    enabled = withinGeofence,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Get Location & Proceed to Scan QR Code")
@@ -109,7 +129,11 @@ fun AttendanceScreen(
 }
 
 
-
+fun isWithinGeofence(userLatLng: LatLng?, officeLatLng: LatLng, radius: Double): Boolean {
+    return userLatLng?.let {
+        SphericalUtil.computeDistanceBetween(it, officeLatLng) <= radius
+    } ?: false
+}
 
 
 @Composable

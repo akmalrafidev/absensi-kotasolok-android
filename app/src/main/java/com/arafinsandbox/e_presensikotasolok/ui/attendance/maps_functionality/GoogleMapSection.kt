@@ -3,8 +3,6 @@ package com.arafinsandbox.e_presensikotasolok.ui.attendance.maps_functionality
 import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Color
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -25,7 +23,6 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
-import kotlin.random.Random
 
 @Composable
 fun GoogleMapSection(
