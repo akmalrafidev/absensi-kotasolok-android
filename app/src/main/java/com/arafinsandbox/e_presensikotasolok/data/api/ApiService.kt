@@ -1,5 +1,7 @@
 package com.arafinsandbox.e_presensikotasolok.data.api
 
+import com.arafinsandbox.e_presensikotasolok.data.model.AttendanceRequest
+import com.arafinsandbox.e_presensikotasolok.data.model.AttendanceResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.DetailUserAttendanceHistoryResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.GenericResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.HomeResponse
@@ -27,6 +29,12 @@ interface ApiService {
     suspend fun getHomeData(
         @Header("Authorization") token: String
     ): Response<HomeResponse>
+
+    @POST("attendance")
+    suspend fun submitAttendance(
+        @Body attendanceData: AttendanceRequest,
+        @Header("Authorization") token: String
+    ): Response<AttendanceResponse>
 
 
     @GET("user-attendance-history")

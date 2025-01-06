@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.SphericalUtil
 
@@ -44,7 +45,8 @@ fun AttendanceScreen(
     officeLatLng: LatLng,
     onLocationAcquired: (LatLng) -> Unit,
     onNavigateToQrScan: () -> Unit,
-    onNavigateToForm: () -> Unit
+    onNavigateToForm: () -> Unit,
+    navController: NavController
 ) {
     val context = LocalContext.current
     var userLatLng by remember { mutableStateOf<LatLng?>(null) }
@@ -111,7 +113,13 @@ fun AttendanceScreen(
                     onClick = {
                         userLatLng?.let {
                             onLocationAcquired(it)
-                            onNavigateToQrScan()
+//                            onNavigateToQrScan()
+
+                            val lat = it.latitude
+                            val lng = it.longitude
+
+                            // Navigate to the QR Scanner screen with user's location
+                            navController.navigate("qr_scan/$lat/$lng")
                         }
                     },
                     enabled = withinGeofence,
