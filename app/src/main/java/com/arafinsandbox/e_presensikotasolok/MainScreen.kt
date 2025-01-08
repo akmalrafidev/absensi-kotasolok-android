@@ -2,6 +2,7 @@ package com.arafinsandbox.e_presensikotasolok
 
 import TokenValidator
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -17,7 +18,12 @@ import androidx.navigation.compose.rememberNavController
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceHistoryScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModelFactory
+import com.arafinsandbox.e_presensikotasolok.ui.attendance.CheckoutScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.DetailAttendanceScreen
+import com.arafinsandbox.e_presensikotasolok.ui.attendance.maps_functionality.AttendanceScreen
+import com.arafinsandbox.e_presensikotasolok.ui.attendance.qrscan_functionality.QRCodeScannerScreen
+import com.arafinsandbox.e_presensikotasolok.ui.attendance.qrscan_functionality.QRCodeViewModel
+import com.arafinsandbox.e_presensikotasolok.ui.attendance.qrscan_functionality.QRCodeViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.ui.home.HomeScreen
 import com.arafinsandbox.e_presensikotasolok.ui.home.HomeViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.home.HomeViewModelFactory
@@ -33,17 +39,22 @@ import com.arafinsandbox.e_presensikotasolok.ui.profile.ProfileScreen
 import com.arafinsandbox.e_presensikotasolok.ui.profile.ProfileViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.profile.ProfileViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.utils.SharedPreferencesHelper
+import com.arafinsandbox.e_presensikotasolok.utils.getDeviceId
+import com.google.android.gms.maps.model.LatLng
 
 @Composable
 fun MainScreen() {
     val nestedNavController = rememberNavController()
     val context = LocalContext.current
 
-    val attendanceViewModel: AttendanceViewModel = viewModel(factory = AttendanceViewModelFactory(context))
+    val attendanceViewModel: AttendanceViewModel =
+        viewModel(factory = AttendanceViewModelFactory(context))
     val profileViewModel: ProfileViewModel = viewModel(factory = ProfileViewModelFactory(context))
+    val qrCodeViewModel: QRCodeViewModel = viewModel(factory = QRCodeViewModelFactory(context))
     val leaveViewModel: LeaveViewModel = viewModel(factory = LeaveViewModelFactory(context))
     val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory(context))
-    val leaveSubmissionViewModel: LeaveSubmissionViewModel = viewModel(factory = LeaveSubmissionViewModelFactory(context))
+    val leaveSubmissionViewModel: LeaveSubmissionViewModel =
+        viewModel(factory = LeaveSubmissionViewModelFactory(context))
 
     // Observe token validity
     LaunchedEffect(Unit) {
@@ -73,10 +84,24 @@ fun MainScreen() {
             startDestination = "home",
             modifier = Modifier.padding(paddingValues)
         ) {
-            composable("home") { HomeScreen(
-                homeViewModel = homeViewModel,
-                navController = nestedNavController
-            ) }
+            composable("home") {
+                HomeScreen(
+                    homeViewModel = homeViewModel,
+                    navController = nestedNavController,
+                    onPermissionsDenied = {
+                        // Handle denied permissions
+                        Toast.makeText(
+                            context,
+                            "Permissions denied. Cannot proceed.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    },
+                    onPermissionsGranted = {
+                        // Navigate to Attendance Feature (Geofencing & QR Code)
+                        nestedNavController.navigate("attendance_feature")
+                    }
+                )
+            }
             composable("attendance") {
                 AttendanceHistoryScreen(
                     viewModel = attendanceViewModel,
@@ -84,8 +109,83 @@ fun MainScreen() {
                     navController = nestedNavController
                 )
             }
+
+            composable("attendance_feature") {
+                AttendanceScreen(
+                    officeLatLng = LatLng(
+                        -0.7986536209810815,
+                        100.65299127698545
+                    ), // Example office location
+                    onLocationAcquired = { userLatLng ->
+                        Log.d("MainScreen", "User's location: $userLatLng")
+                        // Handle acquired location here if needed
+                    },
+                    onNavigateToQrScan = {
+                        nestedNavController.navigate("qr_scan")
+                    },
+                    onNavigateToForm = {
+                        nestedNavController.navigate("manual_form")
+                    },
+                    navController = nestedNavController
+//                    onPermissionsDenied = {
+//                        // Handle denied permissions
+//                        Toast.makeText(context, "Permissions denied. Cannot proceed.", Toast.LENGTH_SHORT).show()
+//                    },
+//                    onPermissionsGranted = {
+//                        // Navigate to Attendance Feature (Geofencing & QR Code)
+//                        nestedNavController.navigate("attendance_feature")
+//                    }
+
+                )
+            }
+            composable("attendance-checkout") {
+                CheckoutScreen(
+                    navController = nestedNavController // Replace with actual user location
+                )
+            }
+
+            composable("profile") {
+                ProfileScreen(navController = nestedNavController)
+            }
+
+            composable("qr_scan/{userLat}/{userLong}") { backStackEntry ->
+                val context = LocalContext.current
+                val deviceId = getDeviceId(context)
+
+                val userLat =
+                    backStackEntry.arguments?.getString("userLat")?.toDoubleOrNull()
+                val userLong =
+                    backStackEntry.arguments?.getString("userLong")?.toDoubleOrNull()
+
+                // Ensure Lat/Lng are not null
+                if (userLat != null && userLong != null) {
+                    QRCodeScannerScreen(
+                        qrCodeViewModel = qrCodeViewModel,
+                        userLatLng = LatLng(userLat, userLong), // Pass user location
+                        deviceId = deviceId,
+                        onSubmissionSuccess = { message ->
+                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                            nestedNavController.popBackStack() // Navigate back
+                        },
+                        onSubmissionError = { error ->
+                            Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+                        },
+                        onScanCancel = {
+                            nestedNavController.popBackStack()
+                        }
+                    )
+                } else {
+                    Toast.makeText(context, "Invalid location data.", Toast.LENGTH_SHORT).show()
+                    nestedNavController.popBackStack()
+                }
+            }
+
+            composable("manual_form") {
+//                ManualAttendanceFormScreen(navController = nestedNavController)
+            }
             composable("attendance_detail/{attendanceId}") { backStackEntry ->
-                val attendanceId = backStackEntry.arguments?.getString("attendanceId")?.toIntOrNull()
+                val attendanceId =
+                    backStackEntry.arguments?.getString("attendanceId")?.toIntOrNull()
                 if (attendanceId != null) {
                     DetailAttendanceScreen(attendanceId = attendanceId)
                 } else {
