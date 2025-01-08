@@ -18,6 +18,7 @@ import androidx.navigation.compose.rememberNavController
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceHistoryScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModelFactory
+import com.arafinsandbox.e_presensikotasolok.ui.attendance.CheckoutScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.DetailAttendanceScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.maps_functionality.AttendanceScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.qrscan_functionality.QRCodeScannerScreen
@@ -137,9 +138,16 @@ fun MainScreen() {
 
                 )
             }
+            composable("attendance-checkout") {
+                CheckoutScreen(
+                    navController = nestedNavController // Replace with actual user location
+                )
+            }
+
             composable("profile") {
                 ProfileScreen(navController = nestedNavController)
             }
+
             composable("qr_scan/{userLat}/{userLong}") { backStackEntry ->
                 val context = LocalContext.current
                 val deviceId = getDeviceId(context)

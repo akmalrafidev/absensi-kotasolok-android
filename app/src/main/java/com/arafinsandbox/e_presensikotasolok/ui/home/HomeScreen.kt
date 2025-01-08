@@ -92,7 +92,7 @@ fun HomeScreen(
                             // Show FAB for checkout
                             FloatingActionButton(
                                 onClick = {
-                                    navController.navigate("attendance_checkout_feature")
+                                    navController.navigate("attendance-checkout")
                                 },
                                 containerColor = Color.LightGray,
                                 contentColor = Color.Red
