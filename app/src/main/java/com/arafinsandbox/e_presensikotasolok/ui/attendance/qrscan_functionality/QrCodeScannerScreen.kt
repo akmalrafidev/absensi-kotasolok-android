@@ -32,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +40,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.RectangleShape
@@ -68,6 +71,7 @@ fun QRCodeScannerScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var hasCameraPermission by remember { mutableStateOf(false) }
+    val isProcessed = remember { mutableStateOf(false) } // Track if scan is processed
 
     // Request permission launcher
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -85,7 +89,6 @@ fun QRCodeScannerScreen(
     }
 
     if (!hasCameraPermission) {
-        // Show a message if camera permission is not granted
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -97,62 +100,100 @@ fun QRCodeScannerScreen(
             )
         }
     } else {
-        // CameraX setup
-        val previewView = remember { PreviewView(context) }
-        val cameraProviderFuture = remember { ProcessCameraProvider.getInstance(context) }
-        val barcodeScanner = BarcodeScanning.getClient()
+        Box(modifier = Modifier.fillMaxSize()) {
+            val previewView = remember { PreviewView(context) }
+            val cameraProviderFuture = remember { ProcessCameraProvider.getInstance(context) }
+            val barcodeScanner = BarcodeScanning.getClient()
 
-        AndroidView(
-            factory = { previewView },
-            modifier = Modifier.fillMaxSize()
-        ) {
-            cameraProviderFuture.addListener({
-                val cameraProvider = cameraProviderFuture.get()
-                val preview = Preview.Builder().build().apply {
-                    setSurfaceProvider(previewView.surfaceProvider)
-                }
+            AndroidView(
+                factory = { previewView },
+                modifier = Modifier.fillMaxSize()
+            ) {
+                cameraProviderFuture.addListener({
+                    val cameraProvider = cameraProviderFuture.get()
+                    val preview = Preview.Builder().build().apply {
+                        setSurfaceProvider(previewView.surfaceProvider)
+                    }
 
-                val imageAnalysis = ImageAnalysis.Builder()
-                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                    .build()
-                    .also { analysis ->
-                        analysis.setAnalyzer(
-                            ContextCompat.getMainExecutor(context)
-                        ) { imageProxy ->
-                            processImageProxy(barcodeScanner, imageProxy) { qrCode ->
-                                Log.d("QRCodeScannerScreen", "QR Code Scanned: $qrCode")
+                    val imageAnalysis = ImageAnalysis.Builder()
+                        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                        .build()
+                        .also { analysis ->
+                            analysis.setAnalyzer(
+                                ContextCompat.getMainExecutor(context)
+                            ) { imageProxy ->
+                                processImageProxy(
+                                    barcodeScanner = barcodeScanner,
+                                    imageProxy = imageProxy,
+                                    onQrCodeScanned = { qrCode ->
+                                        Log.d("QRCodeScannerScreen", "QR Code Scanned: $qrCode")
 
-                                qrCodeViewModel.submitAttendance(
-                                    qrCode = qrCode,
-                                    userLatLng = userLatLng,
-                                    deviceId = deviceId,
-                                    userId = 1, // Replace with actual user ID
-                                    onSuccess = onSubmissionSuccess,
-                                    onError = onSubmissionError
+                                        qrCodeViewModel.submitAttendance(
+                                            qrCode = qrCode,
+                                            userLatLng = userLatLng,
+                                            deviceId = deviceId,
+                                            onSuccess = onSubmissionSuccess,
+                                            onError = onSubmissionError
+                                        )
+                                    },
+                                    isProcessed = isProcessed // Prevent multiple scans
                                 )
                             }
                         }
+
+                    val cameraSelector = CameraSelector.Builder()
+                        .requireLensFacing(CameraSelector.LENS_FACING_BACK)
+                        .build()
+
+                    try {
+                        cameraProvider.unbindAll()
+                        cameraProvider.bindToLifecycle(
+                            lifecycleOwner,
+                            cameraSelector,
+                            preview,
+                            imageAnalysis
+                        )
+                    } catch (e: Exception) {
+                        Log.e("QRCodeScannerScreen", "Use case binding failed", e)
                     }
+                }, ContextCompat.getMainExecutor(context))
+            }
 
-                val cameraSelector = CameraSelector.Builder()
-                    .requireLensFacing(CameraSelector.LENS_FACING_BACK)
-                    .build()
+            // Overlay with Dashed Rectangle
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(32.dp)
+            ) {
+                val pathEffect = PathEffect.dashPathEffect(floatArrayOf(20f, 10f), 0f)
+                val rectWidth = size.width * 0.8f
+                val rectHeight = size.height * 0.4f
+                val startX = (size.width - rectWidth) / 2
+                val startY = (size.height - rectHeight) / 2
 
-                try {
-                    cameraProvider.unbindAll()
-                    cameraProvider.bindToLifecycle(
-                        lifecycleOwner,
-                        cameraSelector,
-                        preview,
-                        imageAnalysis
-                    )
-                } catch (e: Exception) {
-                    Log.e("QRCodeScannerScreen", "Use case binding failed", e)
-                }
-            }, ContextCompat.getMainExecutor(context))
+                drawRoundRect(
+                    color = Color.White,
+                    style = Stroke(width = 5.dp.toPx(), pathEffect = pathEffect),
+                    topLeft = Offset(startX, startY),
+                    size = Size(rectWidth, rectHeight),
+                    cornerRadius = CornerRadius(16.dp.toPx())
+                )
+            }
+
+            // Cancel Button
+            TextButton(
+                onClick = { onScanCancel() },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(16.dp)
+            ) {
+                Text("Cancel", color = Color.White)
+            }
         }
     }
 }
+
+
 
 
 
@@ -161,18 +202,22 @@ fun QRCodeScannerScreen(
 fun processImageProxy(
     barcodeScanner: BarcodeScanner,
     imageProxy: ImageProxy,
-    onQrCodeScanned: (String) -> Unit
+    onQrCodeScanned: (String) -> Unit,
+    isProcessed: MutableState<Boolean>
 ) {
     val mediaImage = imageProxy.image
-    if (mediaImage != null) {
+    if (mediaImage != null && !isProcessed.value) {
         val inputImage = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
         barcodeScanner.process(inputImage)
             .addOnSuccessListener { barcodes ->
                 for (barcode in barcodes) {
-                    barcode.rawValue?.let {
-                        onQrCodeScanned(it) // Pass scanned QR code
-                        imageProxy.close()
-                        return@addOnSuccessListener
+                    barcode.rawValue?.let { qrCode ->
+                        if (!isProcessed.value) {
+                            isProcessed.value = true // Mark as processed
+                            onQrCodeScanned(qrCode)
+                            imageProxy.close()
+                            return@addOnSuccessListener
+                        }
                     }
                 }
                 imageProxy.close()
@@ -185,6 +230,7 @@ fun processImageProxy(
         imageProxy.close()
     }
 }
+
 
 
 

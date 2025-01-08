@@ -1,6 +1,7 @@
 package com.arafinsandbox.e_presensikotasolok.ui.home
 
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,8 +54,8 @@ import java.util.Locale
 fun HomeScreen(
     homeViewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory(LocalContext.current)),
     navController: NavController,
-    onPermissionsDenied: () -> Unit, // Callback for denied permissions
-    onPermissionsGranted: () -> Unit // Callback for granted permissions
+    onPermissionsDenied: () -> Unit,
+    onPermissionsGranted: () -> Unit
 ) {
     val homeState by homeViewModel.homeState.collectAsState()
     val context = LocalContext.current
@@ -64,28 +66,74 @@ fun HomeScreen(
         homeViewModel.fetchHomeData()
     }
 
-
     // Launcher for requesting multiple permissions
     val permissionsLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         val allPermissionsGranted = permissions.all { it.value }
         if (allPermissionsGranted) {
-            Log.d("AttendanceScreen", "All permissions granted")
-            onPermissionsGranted() // Call granted callback
+            Log.d("HomeScreen", "All permissions granted")
+            onPermissionsGranted()
         } else {
-            Log.e("AttendanceScreen", "Some permissions denied")
-            onPermissionsDenied() // Call denied callback
+            Log.e("HomeScreen", "Some permissions denied")
+            onPermissionsDenied()
         }
     }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text("Home") }) },
         floatingActionButton = {
-            FloatingActionButton(onClick = {
-                navController.navigate("attendance_feature")
-            }) {
-                Icon(Icons.Default.Check, contentDescription = "Take Attendance")
+            when (homeState) {
+                is HomeState.Success -> {
+                    val attendanceData = (homeState as HomeState.Success).data?.todayAttendanceData
+                    when {
+                        attendanceData?.attendanceEntryTime != null &&
+                                attendanceData.attendanceExitTime == null -> {
+                            // Show FAB for checkout
+                            FloatingActionButton(
+                                onClick = {
+                                    navController.navigate("attendance_checkout_feature")
+                                },
+                                containerColor = Color.LightGray,
+                                contentColor = Color.Red
+                            ) {
+                                Icon(Icons.Default.ExitToApp, contentDescription = "Checkout")
+                            }
+                        }
+
+                        attendanceData?.attendanceEntryTime != null &&
+                                attendanceData.attendanceExitTime != null -> {
+                            // Attendance complete: Show Toast and no FAB
+                            Toast.makeText(
+                                context,
+                                "Attendance Complete. See you later!",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        else -> {
+                            // Default FAB for check-in
+                            FloatingActionButton(
+                                onClick = {
+                                    navController.navigate("attendance_feature")
+                                }
+                            ) {
+                                Icon(Icons.Default.Check, contentDescription = "Take Attendance")
+                            }
+                        }
+                    }
+                }
+
+                else -> {
+                    // Default FAB when loading or error state
+                    FloatingActionButton(
+                        onClick = {
+                            navController.navigate("attendance_feature")
+                        }
+                    ) {
+                        Icon(Icons.Default.Check, contentDescription = "Take Attendance")
+                    }
+                }
             }
         }
     ) { paddingValues ->
@@ -142,7 +190,7 @@ fun HomeScreen(
                             .padding(paddingValues)
                             .padding(16.dp)
                     ) {
-                        LiveClock() // Use the isolated clock composable here
+                        LiveClock()
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "Selamat datang!",
@@ -207,6 +255,7 @@ fun HomeScreen(
         }
     }
 }
+
 
 
 @Composable

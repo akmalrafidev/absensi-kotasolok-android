@@ -7,8 +7,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.arafinsandbox.e_presensikotasolok.data.api.RetrofitInstance
 import com.arafinsandbox.e_presensikotasolok.data.model.AttendanceRequest
-import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceState
-import com.arafinsandbox.e_presensikotasolok.ui.home.HomeViewModel
 import com.arafinsandbox.e_presensikotasolok.utils.SharedPreferencesHelper
 import com.google.android.gms.maps.model.LatLng
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -59,7 +57,6 @@ class QRCodeViewModel(private val context: Context) : ViewModel() {
         qrCode: String,
         userLatLng: LatLng,
         deviceId: String,
-        userId: Int,
         onSuccess: (String) -> Unit,
         onError: (String) -> Unit
     ) {
@@ -70,24 +67,25 @@ class QRCodeViewModel(private val context: Context) : ViewModel() {
                 // Retrieve token from SharedPreferences
                 val token = SharedPreferencesHelper.getAccessToken(context)
                 if (token.isNullOrEmpty()) {
-                    Log.e("AttendanceViewModel", "No token found. Redirecting to login.")
+                    Log.e("QRCodeViewModel", "No token found. Redirecting to login.")
                     _qrCodeState.value = QRCodeState.Error("Unauthorized: No token found.")
                     return@launch
                 }
 
+                Log.e("TOKENQR", token)
+
                 val currentTime = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
                 val request = AttendanceRequest(
-                    qrCodeUniqueId = qrCode,
-                    userId = userId,
-                    entryTime = currentTime,
-                    entryLat = userLatLng.latitude.toString(),
-                    entryLong = userLatLng.longitude.toString(),
-                    deviceId = deviceId
+                    qr_code_unique_id = qrCode,
+                    attendance_entry_time = currentTime,
+                    attendance_entry_lat_record = userLatLng.latitude.toString(),
+                    attendance_entry_long_record = userLatLng.longitude.toString(),
+                    attendance_encrypted_device_id = deviceId
                 )
 
+                Log.d("QRCode Request Data", request.toString())
 
-
-                val response = RetrofitInstance.apiService.submitAttendance(attendanceData = request, token = token)
+                val response = RetrofitInstance.apiService.submitAttendance(attendanceData = request, token = "Bearer $token")
                 if (response.isSuccessful && response.body() != null) {
                     val message = response.body()?.message ?: "Attendance submitted successfully."
                     Log.d("QRCodeViewModel", "Attendance submission successful: $message")
