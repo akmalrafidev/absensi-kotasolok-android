@@ -20,6 +20,7 @@ import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.CheckoutScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.DetailAttendanceScreen
+import com.arafinsandbox.e_presensikotasolok.ui.attendance.manual.ManualAttendanceScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.maps_functionality.AttendanceScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.qrscan_functionality.QRCodeScannerScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.qrscan_functionality.QRCodeViewModel
@@ -181,7 +182,10 @@ fun MainScreen() {
             }
 
             composable("manual_form") {
-//                ManualAttendanceFormScreen(navController = nestedNavController)
+                ManualAttendanceScreen(
+                    navController = nestedNavController,
+//                    userLatLng = LatLng(-0.7986536209810815, 100.65299127698545) // Replace with actual user location
+                )
             }
             composable("attendance_detail/{attendanceId}") { backStackEntry ->
                 val attendanceId =
