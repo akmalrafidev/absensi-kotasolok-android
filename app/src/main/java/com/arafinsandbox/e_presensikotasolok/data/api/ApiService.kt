@@ -12,11 +12,15 @@ import com.arafinsandbox.e_presensikotasolok.data.model.LogoutResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.UserAttendanceHistoryResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.UserDataResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.UserLeaveDataResponse
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import retrofit2.http.Body
 import retrofit2.http.POST
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.Multipart
+import retrofit2.http.Part
 import retrofit2.http.Path
 
 data class LoginRequest(val user_nip: String, val user_password: String)
@@ -55,6 +59,21 @@ interface ApiService {
         @Path("attendanceId") attendanceId: Int,
         @Header("Authorization") token: String // Add Authorization header
     ): Response<DetailUserAttendanceHistoryResponse>
+
+    @Multipart
+    @POST("attendance-with-interference")
+    suspend fun submitManualAttendance(
+        @Header("Authorization") token: String, // Add Authorization header
+        @Part("attendance_entry_status") entryStatus: RequestBody,
+        @Part("attendance_entry_description") entryDescription: RequestBody,
+        @Part("attendance_entry_time") entryTime: RequestBody,
+        @Part("attendance_entry_lat_record") entryLat: RequestBody,
+        @Part("attendance_entry_long_record") entryLong: RequestBody,
+        @Part("attendance_approved_by") approvedBy: RequestBody?,
+        @Part("attendance_encrypted_device_id") deviceId: RequestBody,
+        @Part file: MultipartBody.Part // For file upload
+    ): Response<AttendanceResponse>
+
 
     @GET("leave/user-history-mobile")
     suspend fun getUserLeaveData(
