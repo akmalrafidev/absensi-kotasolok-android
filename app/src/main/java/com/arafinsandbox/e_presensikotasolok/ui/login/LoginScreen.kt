@@ -39,9 +39,9 @@ fun LoginScreen(
         when (loginState) {
             is LoginState.Success -> {
 //                val user = (loginState as LoginState.Success).data.data?.user
-                LaunchedEffect(Unit) {
-                    snackbarHostState.showSnackbar("Welcome Hello!")
-                }
+//                LaunchedEffect(Unit) {
+//                    snackbarHostState.showSnackbar("Welcome Hello!")
+//                }
                 // Redirect to the next screen or show user details
             }
             is LoginState.Error -> {
@@ -73,12 +73,12 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             // Headline
-            Text("Welcome", style = MaterialTheme.typography.headlineMedium)
+            Text("Selamat datang!", style = MaterialTheme.typography.headlineMedium)
 
             Spacer(modifier = Modifier.height(8.dp))
 
             // Body Text
-            Text("Please log in first.", style = MaterialTheme.typography.bodyMedium)
+            Text("Silahkan login terlebih dahulu", style = MaterialTheme.typography.bodyMedium)
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -132,7 +132,9 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             // Forgot Password Button
-            TextButton(onClick = { /* Handle forgot password */ }) {
+            TextButton(onClick = {
+                navController.navigate("forgot_password_form")
+            }) {
                 Text("Forgot Password?")
             }
         }

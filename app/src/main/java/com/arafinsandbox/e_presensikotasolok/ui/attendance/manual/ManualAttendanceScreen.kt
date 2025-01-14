@@ -111,7 +111,7 @@ fun ManualAttendanceScreen(
         }
     } else {
         Scaffold(
-            topBar = { TopAppBar(title = { Text("Manual Attendance Submission") }) },
+            topBar = { TopAppBar(title = { Text("Presensi Manual") }) },
             floatingActionButton = {
                 Button(
                     onClick = {
@@ -132,7 +132,7 @@ fun ManualAttendanceScreen(
                                 }
                             )
                         } else {
-                            Toast.makeText(context, "Please select a file and ensure location is available.", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Masukkan foto atau file pendukung presensi terlebih dahulu", Toast.LENGTH_SHORT).show()
                         }
                     },
                     modifier = Modifier
@@ -161,8 +161,8 @@ fun ManualAttendanceScreen(
                 TextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text("Attendance Description") },
-                    placeholder = { Text("Reason for attendance") },
+                    label = { Text("Deskripsi Presensi") },
+                    placeholder = { Text("Alasan menggunakan Presensi Manual") },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = submissionState !is SubmissionState.Loading
                 )
@@ -171,11 +171,11 @@ fun ManualAttendanceScreen(
                     onClick = { filePickerLauncher.launch("*/*") },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Choose File")
+                    Text("Pilih File Bukti")
                 }
 
                 selectedFileUri?.let {
-                    Text(text = "Selected file: ${it.lastPathSegment}", style = MaterialTheme.typography.bodyLarge)
+                    Text(text = "File yang dipilih: ${it.lastPathSegment}", style = MaterialTheme.typography.bodyLarge)
                 }
 
                 if (submissionState is SubmissionState.Error) {

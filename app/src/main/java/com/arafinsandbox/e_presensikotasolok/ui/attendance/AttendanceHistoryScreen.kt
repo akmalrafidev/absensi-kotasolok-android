@@ -109,6 +109,10 @@ fun AttendanceHistoryScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text("Data riwayat kehadiran tidak tersedia.")
+                                Button(onClick = {  viewModel.fetchAttendanceHistory() }) {
+                                    Text(text = "Muat Ulang")
+                                    
+                                }
                             }
                         } else {
                             LazyColumn(

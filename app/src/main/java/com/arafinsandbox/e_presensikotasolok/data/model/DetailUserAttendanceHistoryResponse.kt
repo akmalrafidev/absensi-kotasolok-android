@@ -95,7 +95,7 @@ data class DetailUserAttendanceData(
 	val leaveHistoryId: Any? = null,
 
 	@field:SerializedName("attendance_logbook_description")
-	val attendanceLogbookDescription: Any? = null,
+	val attendanceLogbookDescription: String? = null,
 
 	@field:SerializedName("created_at")
 	val createdAt: String? = null,
@@ -107,7 +107,7 @@ data class DetailUserAttendanceData(
 	val attendanceEntryDescription: String? = null,
 
 	@field:SerializedName("attendance_exit_time")
-	val attendanceExitTime: Any? = null,
+	val attendanceExitTime: String? = null,
 
 	@field:SerializedName("updated_at")
 	val updatedAt: String? = null,
@@ -122,7 +122,7 @@ data class DetailUserAttendanceData(
 	val qrCodeId: Int? = null,
 
 	@field:SerializedName("attendance_exit_status")
-	val attendanceExitStatus: Any? = null,
+	val attendanceExitStatus: String? = null,
 
 	@field:SerializedName("user")
 	val detailUserAttendanceUser: DetailUserAttendanceUser? = null,
