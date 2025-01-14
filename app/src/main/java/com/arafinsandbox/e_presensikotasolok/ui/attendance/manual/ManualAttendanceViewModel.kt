@@ -1,8 +1,10 @@
 package com.arafinsandbox.e_presensikotasolok.ui.attendance.manual
 
 import android.content.Context
+import android.os.Build
 import android.provider.Settings
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -27,6 +29,7 @@ class ManualAttendanceViewModel(private val context: Context) : ViewModel() {
     private val _submissionState = MutableStateFlow<SubmissionState>(SubmissionState.Idle)
     val submissionState: StateFlow<SubmissionState> = _submissionState
 
+    @RequiresApi(Build.VERSION_CODES.CUPCAKE)
     fun submitManualAttendance(
         userLatLng: LatLng,
         file: MultipartBody.Part,
@@ -100,7 +103,7 @@ class ManualAttendanceViewModel(private val context: Context) : ViewModel() {
                     onError(errorMessage)
                 }
             } catch (e: Exception) {
-                Log.e("ManualAttendanceViewModel", "Error: ${e.message}")
+                Log.e("ManualAttendViewModel", "Error: ${e.message}")
                 _submissionState.value =
                     SubmissionState.Error(e.message ?: "An unknown error occurred.")
                 onError(e.message ?: "An unknown error occurred.")

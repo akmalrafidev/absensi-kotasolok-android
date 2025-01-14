@@ -25,6 +25,7 @@ import com.arafinsandbox.e_presensikotasolok.ui.attendance.maps_functionality.At
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.qrscan_functionality.QRCodeScannerScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.qrscan_functionality.QRCodeViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.qrscan_functionality.QRCodeViewModelFactory
+import com.arafinsandbox.e_presensikotasolok.ui.forgotpassword.ForgotPasswordScreen
 import com.arafinsandbox.e_presensikotasolok.ui.home.HomeScreen
 import com.arafinsandbox.e_presensikotasolok.ui.home.HomeViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.home.HomeViewModelFactory

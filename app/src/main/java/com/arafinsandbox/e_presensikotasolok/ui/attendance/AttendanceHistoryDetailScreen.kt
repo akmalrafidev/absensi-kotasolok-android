@@ -112,30 +112,27 @@ fun DetailAttendanceContent(data: DetailUserAttendanceData) {
         }
 
         item {
-            DetailRow(label = "Attendance ID", value = data.attendanceId?.toString() ?: "N/A")
+//            DetailRow(label = "Attendance ID", value = data.attendanceId?.toString() ?: "N/A")
             DetailRow(label = "Entry Time", value = data.attendanceEntryTime ?: "N/A")
             DetailRow(label = "Entry Status", value = data.attendanceEntryStatus ?: "N/A")
+            DetailRow(label = "Exit Time", value = data.attendanceExitTime ?: "Belum ada data")
+            DetailRow(label = "Exit Status", value = data.attendanceExitStatus ?: "Belum ada data")
         }
 
         item {
             Spacer(modifier = Modifier.height(16.dp))
-            Text("User Information", style = MaterialTheme.typography.headlineMedium)
+            Text("Logbook Detail", style = MaterialTheme.typography.headlineMedium)
             Spacer(modifier = Modifier.height(8.dp))
         }
 
         item {
             DetailRow(
-                label = "Name",
-                value = "${data.detailUserAttendanceUser?.userFirstName ?: "N/A"} ${data.detailUserAttendanceUser?.userLastName ?: ""}"
-            )
-            DetailRow(label = "NIP", value = data.detailUserAttendanceUser?.userNip ?: "N/A")
-            DetailRow(
-                label = "Job Title",
-                value = data.detailUserAttendanceUser?.userJobTitle ?: "N/A"
+                label = "Rating Hari Ini",
+                value = data.attendanceLogbookRating.toString() ?: "Belum ada data"
             )
             DetailRow(
-                label = "Work Period",
-                value = data.detailUserAttendanceUser?.userWorkPeriod ?: "N/A"
+                label = "Isi Logbook",
+                value = data.attendanceLogbookDescription ?: "Tidak ada isi logbook"
             )
         }
     }

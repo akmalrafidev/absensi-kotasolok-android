@@ -4,6 +4,8 @@ import com.arafinsandbox.e_presensikotasolok.data.model.AttendanceRequest
 import com.arafinsandbox.e_presensikotasolok.data.model.AttendanceResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.CheckoutAttendanceRequest
 import com.arafinsandbox.e_presensikotasolok.data.model.DetailUserAttendanceHistoryResponse
+import com.arafinsandbox.e_presensikotasolok.data.model.ForgotPasswordRequest
+import com.arafinsandbox.e_presensikotasolok.data.model.ForgotPasswordResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.GenericResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.HomeResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.LeaveRequest
@@ -29,6 +31,12 @@ data class LoginRequest(val user_nip: String, val user_password: String)
 interface ApiService {
     @POST("login")
     suspend fun login(@Body request: LoginRequest): Response<LoginResponse>
+
+    @POST("forgot-password")
+    suspend fun forgotPassword(
+        @Body forgotPasswordRequest: ForgotPasswordRequest
+    ): Response<ForgotPasswordResponse>
+
 
     @GET("attendance/get-attendance-today")
     suspend fun getHomeData(
