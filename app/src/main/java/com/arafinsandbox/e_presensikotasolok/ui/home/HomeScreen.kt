@@ -112,7 +112,7 @@ fun HomeScreen(
                         }
 
                         else -> {
-                            // Default FAB for check-in
+                            // Default FAB for check-in - okay
                             FloatingActionButton(
                                 onClick = {
                                     navController.navigate("attendance_feature")
