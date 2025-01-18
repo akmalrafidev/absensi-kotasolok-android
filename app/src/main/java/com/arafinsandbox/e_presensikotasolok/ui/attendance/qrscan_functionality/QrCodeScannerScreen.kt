@@ -1,6 +1,7 @@
 package com.arafinsandbox.e_presensikotasolok.ui.attendance.qrscan_functionality
 
 import android.Manifest
+import android.content.pm.PackageManager
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -50,17 +53,25 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.navigation.NavController
+import com.arafinsandbox.e_presensikotasolok.utils.isMockLocation
+import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.model.LatLng
 import com.google.mlkit.vision.barcode.BarcodeScanner
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun QRCodeScannerScreen(
+    navController: NavController,
     qrCodeViewModel: QRCodeViewModel,
     userLatLng: LatLng,
     deviceId: String,
@@ -72,6 +83,70 @@ fun QRCodeScannerScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     var hasCameraPermission by remember { mutableStateOf(false) }
     val isProcessed = remember { mutableStateOf(false) } // Track if scan is processed
+    val fusedLocationProviderClient = remember { LocationServices.getFusedLocationProviderClient(context) }
+    var showDialog by remember { mutableStateOf(false) }
+    var shouldNavigateHome by remember { mutableStateOf(false) }
+
+
+
+    DisposableEffect(lifecycleOwner) {
+        val lifecycleObserver = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_STOP -> {
+                    shouldNavigateHome = true // Mark as needing redirection
+                }
+
+                Lifecycle.Event.ON_START -> {
+                    if (shouldNavigateHome) {
+                        showDialog = true
+                    }
+                }
+
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(lifecycleObserver)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(lifecycleObserver) }
+    }
+
+// Redirect to home safely
+    LaunchedEffect(showDialog) {
+        if (showDialog) {
+            delay(5000) // Small delay to ensure lifecycle stabilization
+            navController.navigate("home") {
+                popUpTo(navController.graph.startDestinationId) { inclusive = true }
+            }
+            showDialog = false
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            // TODO: Consider calling
+            //    ActivityCompat#requestPermissions
+            // here to request the missing permissions, and then overriding
+            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            //                                          int[] grantResults)
+            // to handle the case where the user grants the permission. See the documentation
+            // for ActivityCompat#requestPermissions for more details.
+            return@LaunchedEffect
+        }
+        fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
+            if (location != null && location.isMockLocation()) {
+                shouldNavigateHome = true
+                showDialog = true
+            }
+        }.addOnFailureListener {
+            Log.e("AttendanceScreen", "Failed to fetch location: ${it.message}")
+        }
+    }
 
     // Request permission launcher
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -190,6 +265,20 @@ fun QRCodeScannerScreen(
                 Text("Cancel", color = Color.White)
             }
         }
+    }
+
+    // Show warning dialog
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text("Warning", style = MaterialTheme.typography.titleLarge) },
+            text = { Text("Mohon tetap ada di aplikasi selama proses presensi dan pastikan Anda berada di lokasi kantor.") },
+            confirmButton = {
+                TextButton(onClick = { showDialog = false }) {
+                    Text("Tutup")
+                }
+            }
+        )
     }
 }
 

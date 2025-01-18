@@ -162,6 +162,7 @@ fun MainScreen() {
                 // Ensure Lat/Lng are not null
                 if (userLat != null && userLong != null) {
                     QRCodeScannerScreen(
+                        navController = nestedNavController,
                         qrCodeViewModel = qrCodeViewModel,
                         userLatLng = LatLng(userLat, userLong), // Pass user location
                         deviceId = deviceId,
