@@ -83,7 +83,8 @@ fun QRCodeScannerScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     var hasCameraPermission by remember { mutableStateOf(false) }
     val isProcessed = remember { mutableStateOf(false) } // Track if scan is processed
-    val fusedLocationProviderClient = remember { LocationServices.getFusedLocationProviderClient(context) }
+    val fusedLocationProviderClient =
+        remember { LocationServices.getFusedLocationProviderClient(context) }
     var showDialog by remember { mutableStateOf(false) }
     var shouldNavigateHome by remember { mutableStateOf(false) }
 
@@ -271,20 +272,21 @@ fun QRCodeScannerScreen(
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            title = { Text("Warning", style = MaterialTheme.typography.titleLarge) },
-            text = { Text("Mohon tetap ada di aplikasi selama proses presensi dan pastikan Anda berada di lokasi kantor.") },
+            title = { Text("Peringatan!", style = MaterialTheme.typography.titleLarge) },
+            text = { Text("Mohon tetap berada di aplikasi selama proses presensi dan pastikan Anda berada di lokasi kantor.") },
             confirmButton = {
-                TextButton(onClick = { showDialog = false }) {
+                TextButton(onClick = {
+                    showDialog = false
+                    navController.navigate("home") {
+                        popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                    }
+                }) {
                     Text("Tutup")
                 }
             }
         )
     }
 }
-
-
-
-
 
 
 @androidx.annotation.OptIn(ExperimentalGetImage::class)

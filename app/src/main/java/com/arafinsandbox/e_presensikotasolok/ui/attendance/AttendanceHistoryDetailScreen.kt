@@ -128,7 +128,7 @@ fun DetailAttendanceContent(data: DetailUserAttendanceData) {
         item {
             DetailRow(
                 label = "Rating Hari Ini",
-                value = data.attendanceLogbookRating.toString() ?: "Belum ada data"
+                value = data.attendanceLogbookRating.toString()
             )
             DetailRow(
                 label = "Isi Logbook",
@@ -139,7 +139,7 @@ fun DetailAttendanceContent(data: DetailUserAttendanceData) {
 }
 
 @Composable
-fun DetailRow(label: String, value: String) {
+fun DetailRow(label: String, value: String?) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -147,7 +147,7 @@ fun DetailRow(label: String, value: String) {
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(text = label, style = MaterialTheme.typography.bodyMedium)
-        Text(text = value, style = MaterialTheme.typography.bodyLarge)
+        Text(text = value ?: "Belum ada data", style = MaterialTheme.typography.bodyLarge)
     }
 }
 

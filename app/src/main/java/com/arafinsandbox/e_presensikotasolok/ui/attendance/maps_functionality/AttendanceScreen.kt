@@ -218,10 +218,15 @@ fun AttendanceScreen(
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            title = { Text("Warning", style = MaterialTheme.typography.titleLarge) },
-            text = { Text("Mohon tetap ada di aplikasi selama proses presensi dan pastikan Anda berada di lokasi kantor.") },
+            title = { Text("Peringatan!", style = MaterialTheme.typography.titleLarge) },
+            text = { Text("Mohon tetap berada di aplikasi selama proses presensi dan pastikan Anda berada di lokasi kantor.") },
             confirmButton = {
-                TextButton(onClick = { showDialog = false }) {
+                TextButton(onClick = {
+                    showDialog = false
+                    navController.navigate("home") {
+                        popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                    }
+                }) {
                     Text("Tutup")
                 }
             }

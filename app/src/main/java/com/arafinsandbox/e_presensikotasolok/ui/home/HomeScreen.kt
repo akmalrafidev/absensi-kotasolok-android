@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -209,6 +210,13 @@ fun HomeScreen(
                                 .fillMaxWidth()
                                 .background(primaryLight)
                                 .padding(16.dp)
+                                .clickable {
+                                    if (attendanceData?.attendanceEntryTime != null) {
+                                        navController.navigate("attendance_detail/${attendanceData?.attendanceId}")
+                                    } else {
+                                        Toast.makeText(context, "Data presensi hari ini belum tersedia", Toast.LENGTH_SHORT).show()
+                                    }
+                                }
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -217,7 +225,7 @@ fun HomeScreen(
                             ) {
                                 Column {
                                     Text(
-                                        text = "Entry Time",
+                                        text = "Jam Masuk",
                                         style = MaterialTheme.typography.bodyLarge,
                                         textAlign = TextAlign.Center,
                                         color = Color.White,
@@ -233,7 +241,7 @@ fun HomeScreen(
                                 }
                                 Column {
                                     Text(
-                                        text = "Exit Time",
+                                        text = "Jam Pulang",
                                         style = MaterialTheme.typography.bodyLarge,
                                         textAlign = TextAlign.Center,
                                         color = Color.White,
