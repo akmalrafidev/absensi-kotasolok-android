@@ -107,7 +107,7 @@ fun HomeScreen(
                             // Attendance complete: Show Toast and no FAB
                             Toast.makeText(
                                 context,
-                                "Attendance Complete. See you later!",
+                                "Presensi hari ini sudah selesai.",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
