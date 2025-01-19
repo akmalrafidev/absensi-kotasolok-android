@@ -8,6 +8,6 @@ import androidx.compose.material.icons.filled.Person
 
 sealed class NavigationItem(val route: String, val icon: ImageVector, val label: String) {
     object Home : NavigationItem("home", Icons.Default.Home, "Home")
-    object Attendance : NavigationItem("attendance", Icons.Default.CheckCircle, "Attendance")
-    object Profile : NavigationItem("profile", Icons.Default.Person, "Profile")
+    object Attendance : NavigationItem("attendance", Icons.Default.CheckCircle, "Presensi")
+    object Profile : NavigationItem("profile", Icons.Default.Person, "Profil")
 }

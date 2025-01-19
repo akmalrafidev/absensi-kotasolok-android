@@ -75,6 +75,7 @@ fun AttendanceHistoryScreen(
                         CircularProgressIndicator()
                     }
                 }
+
                 is AttendanceState.Error -> {
                     val errorMessage = (attendanceState as AttendanceState.Error).message
                     Box(
@@ -92,6 +93,7 @@ fun AttendanceHistoryScreen(
                         }
                     }
                 }
+
                 is AttendanceState.Success -> {
                     SwipeRefresh(
                         state = SwipeRefreshState(isRefreshing.value),
@@ -108,10 +110,15 @@ fun AttendanceHistoryScreen(
                                     .padding(16.dp),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Text("Data riwayat kehadiran tidak tersedia.")
-                                Button(onClick = {  viewModel.fetchAttendanceHistory() }) {
-                                    Text(text = "Muat Ulang")
-                                    
+                                Column(
+                                    verticalArrangement = Arrangement.Center,
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text("Data riwayat kehadiran tidak tersedia.")
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Button(onClick = { viewModel.fetchAttendanceHistory() }) {
+                                        Text(text = "Muat Ulang")
+                                    }
                                 }
                             }
                         } else {
@@ -136,7 +143,6 @@ fun AttendanceHistoryScreen(
         }
     }
 }
-
 
 
 @Composable
@@ -170,7 +176,10 @@ fun AttendanceCard(record: AttendanceHistoryItem, onClick: () -> Unit) {
         Column(
             modifier = Modifier.padding(16.dp)
         ) {
-            Text("Date: ${formatDateTime(record.attendanceEntryTime)}", style = MaterialTheme.typography.bodyLarge)
+            Text(
+                "Date: ${formatDateTime(record.attendanceEntryTime)}",
+                style = MaterialTheme.typography.bodyLarge
+            )
             Text(
                 "Entry Status: ${record.attendanceEntryStatus ?: "No Data"}",
                 style = MaterialTheme.typography.bodyMedium
