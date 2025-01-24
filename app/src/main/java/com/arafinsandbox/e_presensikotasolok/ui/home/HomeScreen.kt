@@ -1,5 +1,7 @@
 package com.arafinsandbox.e_presensikotasolok.ui.home
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ExitToApp
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,6 +36,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -40,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.compose.primaryLight
@@ -60,6 +65,7 @@ fun HomeScreen(
 ) {
     val homeState by homeViewModel.homeState.collectAsState()
     val context = LocalContext.current
+    var hasCameraPermission by remember { mutableStateOf(false) }
 
     // Fetch home data when the screen is first loaded
     LaunchedEffect(Unit) {
@@ -79,6 +85,52 @@ fun HomeScreen(
             Log.e("HomeScreen", "Some permissions denied")
             onPermissionsDenied()
         }
+    }
+
+    LaunchedEffect(Unit) {
+        if (ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            // TODO: Consider calling
+            //    ActivityCompat#requestPermissions
+            // here to request the missing permissions, and then overriding
+            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            //                                          int[] grantResults)
+            // to handle the case where the user grants the permission. See the documentation
+            // for ActivityCompat#requestPermissions for more details.
+            return@LaunchedEffect
+        }
+//        Mock Location
+//        fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
+//            if (location != null && location.isMockLocation()) {
+//                shouldNavigateHome = true
+//                showDialog = true
+//            }
+//        }.addOnFailureListener {
+//            Log.e("AttendanceScreen", "Failed to fetch location: ${it.message}")
+//        }
+    }
+
+
+
+    // Request permission launcher
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        hasCameraPermission = isGranted
+        if (!isGranted) {
+            Toast.makeText(context, "Camera permission is required", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // Request camera permission on screen load
+    LaunchedEffect(Unit) {
+        permissionLauncher.launch(Manifest.permission.CAMERA)
     }
 
     Scaffold(
@@ -119,7 +171,7 @@ fun HomeScreen(
                                     navController.navigate("attendance_feature")
                                 }
                             ) {
-                                Icon(Icons.Default.Check, contentDescription = "Take Attendance")
+                                Icon(Icons.Default.LocationOn, contentDescription = "Take Attendance")
                             }
                         }
                     }

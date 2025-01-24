@@ -88,8 +88,6 @@ fun QRCodeScannerScreen(
     var showDialog by remember { mutableStateOf(false) }
     var shouldNavigateHome by remember { mutableStateOf(false) }
 
-
-
     DisposableEffect(lifecycleOwner) {
         val lifecycleObserver = LifecycleEventObserver { _, event ->
             when (event) {
@@ -139,6 +137,8 @@ fun QRCodeScannerScreen(
             // for ActivityCompat#requestPermissions for more details.
             return@LaunchedEffect
         }
+
+//         Mock Location
         fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
             if (location != null && location.isMockLocation()) {
                 shouldNavigateHome = true
@@ -211,6 +211,8 @@ fun QRCodeScannerScreen(
                                             onSuccess = onSubmissionSuccess,
                                             onError = onSubmissionError
                                         )
+
+
                                     },
                                     isProcessed = isProcessed // Prevent multiple scans
                                 )
@@ -273,7 +275,7 @@ fun QRCodeScannerScreen(
         AlertDialog(
             onDismissRequest = { showDialog = false },
             title = { Text("Peringatan!", style = MaterialTheme.typography.titleLarge) },
-            text = { Text("Mohon tetap berada di aplikasi selama proses presensi dan pastikan Anda berada di lokasi kantor.") },
+            text = { Text("Mohon tetap berada di aplikasi selama proses presensi dan pastikan Anda berada di lokasi kantor dan mematikan aplikasi Mock Location.") },
             confirmButton = {
                 TextButton(onClick = {
                     showDialog = false

@@ -148,14 +148,15 @@ fun AttendanceScreen(
             // for ActivityCompat#requestPermissions for more details.
             return@LaunchedEffect
         }
-        fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
-            if (location != null && location.isMockLocation()) {
-                shouldNavigateHome = true
-                showDialog = true
-            }
-        }.addOnFailureListener {
-            Log.e("AttendanceScreen", "Failed to fetch location: ${it.message}")
-        }
+//        Mock Location
+//        fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
+//            if (location != null && location.isMockLocation()) {
+//                shouldNavigateHome = true
+//                showDialog = true
+//            }
+//        }.addOnFailureListener {
+//            Log.e("AttendanceScreen", "Failed to fetch location: ${it.message}")
+//        }
     }
 
     Scaffold(
@@ -204,11 +205,11 @@ fun AttendanceScreen(
                     enabled = withinGeofence,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Get Location & Proceed to Scan QR Code")
+                    Text("Mulai Scan QR Code")
                 }
 
                 TextButton(onClick = onNavigateToForm) {
-                    Text("Having trouble? Submit attendance manually.")
+                    Text("Ada masalah? Rekam data presensi secara manual.")
                 }
             }
         }
