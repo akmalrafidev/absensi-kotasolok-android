@@ -132,18 +132,18 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             // Forgot Password Button
-            TextButton(onClick = {
-                navController.navigate("forgot_password_form")
-            }) {
-                Text("Forgot Password?")
-            }
+//            TextButton(onClick = {
+//                navController.navigate("forgot_password_form")
+//            }) {
+//                Text("Forgot Password?")
+//            }
         }
 
         // Handle Login State
         LaunchedEffect(loginState) {
             when (loginState) {
                 is LoginState.Success -> {
-                    snackbarHostState.showSnackbar("Login successful!")
+//                    snackbarHostState.showSnackbar("Login successful!")
                     // Navigate to MainScreen
                     navController.navigate("home") {
                         popUpTo("login") { inclusive = true } // Clear backstack

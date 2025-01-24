@@ -139,14 +139,14 @@ fun QRCodeScannerScreen(
         }
 
 //         Mock Location
-        fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
-            if (location != null && location.isMockLocation()) {
-                shouldNavigateHome = true
-                showDialog = true
-            }
-        }.addOnFailureListener {
-            Log.e("AttendanceScreen", "Failed to fetch location: ${it.message}")
-        }
+//        fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
+//            if (location != null && location.isMockLocation()) {
+//                shouldNavigateHome = true
+//                showDialog = true
+//            }
+//        }.addOnFailureListener {
+//            Log.e("AttendanceScreen", "Failed to fetch location: ${it.message}")
+//        }
     }
 
     // Request permission launcher
