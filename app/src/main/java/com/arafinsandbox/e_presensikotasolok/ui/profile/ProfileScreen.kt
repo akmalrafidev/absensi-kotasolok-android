@@ -173,7 +173,7 @@ fun ProfileContent(
     ) {
         // Profile Picture
         Image(
-            painter = rememberImagePainter(data = data.userPhotoUrl),
+            painter = rememberImagePainter(data = "storage/${data.userPhotoUrl}"),
             contentDescription = "Profile Picture",
             modifier = Modifier
                 .size(100.dp)
