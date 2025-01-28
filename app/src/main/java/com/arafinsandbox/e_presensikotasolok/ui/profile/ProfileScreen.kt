@@ -44,7 +44,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import coil.compose.rememberImagePainter
+import coil.request.ImageRequest
+import com.arafinsandbox.e_presensikotasolok.data.api.RetrofitInstance
 import com.arafinsandbox.e_presensikotasolok.data.model.UserDataFromResponse
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -172,14 +175,17 @@ fun ProfileContent(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Profile Picture
-        Image(
-            painter = rememberImagePainter(data = "storage/${data.userPhotoUrl}"),
+        AsyncImage(
+            model = ImageRequest.Builder(LocalContext.current)
+                .data("http://10.0.2.2:8000/storage/${data.userPhotoUrl}") // Replace 127.0.0.1 with 10.0.2.2, change with live web
+                .build(),
             contentDescription = "Profile Picture",
             modifier = Modifier
                 .size(100.dp)
                 .clip(CircleShape)
                 .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
         )
+
         Spacer(modifier = Modifier.height(16.dp))
 
         // User Details

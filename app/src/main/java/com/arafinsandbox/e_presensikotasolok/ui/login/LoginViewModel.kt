@@ -27,7 +27,7 @@ class LoginViewModel : ViewModel() {
                         SharedPreferencesHelper.saveAccessToken(context, token)
                         _loginState.value = LoginState.Success(response.body()!!)
                     } else {
-                        _loginState.value = LoginState.Error("Invalid credentials")
+                        _loginState.value = LoginState.Error("NIP atau Password tidak sesuai. Silahkan coba lagi.")
                     }
                 } catch (e: Exception) {
                     _loginState.value = LoginState.Error(e.message ?: "Network error")
