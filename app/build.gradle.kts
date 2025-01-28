@@ -100,10 +100,6 @@ dependencies {
     implementation ("androidx.camera:camera-extensions:1.3.0-alpha06")
     implementation ("androidx.compose.ui:ui-tooling-preview:1.5.0-beta03")
 
-
-
-
-
     // Coil
     implementation ("io.coil-kt:coil-compose:2.2.2")
 
