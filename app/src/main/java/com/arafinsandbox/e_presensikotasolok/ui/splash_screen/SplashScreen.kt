@@ -44,7 +44,7 @@ fun SplashScreen(navController: NavController) {
         contentAlignment = Alignment.Center
     ) {
         Image(
-            painter = painterResource(id = R.drawable.logo_kominfo),
+            painter = painterResource(id = R.drawable.logo_eattend_round),
             contentDescription = "Splash Logo",
             modifier = Modifier.size(128.dp)
         )
