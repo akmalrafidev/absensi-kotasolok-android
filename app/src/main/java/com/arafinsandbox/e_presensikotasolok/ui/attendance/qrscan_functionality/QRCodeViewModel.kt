@@ -91,8 +91,9 @@ class QRCodeViewModel(private val context: Context) : ViewModel() {
                     Log.d("QRCodeViewModel", "Attendance submission successful: $message")
                     onSuccess(message)
                 } else {
-                    val errorMessage = response.errorBody()?.string() ?: "Submission failed."
-                    Log.e("QRCodeViewModel", "Attendance submission failed: $errorMessage")
+//                    val errorMessage = response.errorBody()?.string() ?: "Submission failed."
+                    val errorMessage = "QR Code tidak valid! Silahkan scan ulang."
+                    Log.e("QRCodeViewModel", "Attendance submission failed: ${errorMessage}")
                     onError(errorMessage)
                 }
             } catch (e: Exception) {
