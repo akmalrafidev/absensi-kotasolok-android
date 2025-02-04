@@ -172,6 +172,8 @@ fun MainScreen() {
                         },
                         onSubmissionError = { error ->
                             Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+                            nestedNavController.popBackStack() // ✅ Navigate back on failure
+
                         },
                         onScanCancel = {
                             nestedNavController.popBackStack()

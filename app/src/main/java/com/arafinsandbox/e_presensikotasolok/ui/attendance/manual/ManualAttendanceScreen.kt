@@ -13,13 +13,21 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -36,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -95,6 +104,7 @@ fun ManualAttendanceScreen(
     }
 
     var description by remember { mutableStateOf("") }
+    val (checkedState, onStateChange) = remember { mutableStateOf(false) }
     var selectedFileUri by remember { mutableStateOf<Uri?>(null) }
     val filePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -113,7 +123,7 @@ fun ManualAttendanceScreen(
         Scaffold(
             topBar = { TopAppBar(title = { Text("Presensi Manual") }) },
             floatingActionButton = {
-                Button(
+                FloatingActionButton(
                     onClick = {
                         if (selectedFileUri != null && userLatLng != null) {
                             val file = selectedFileUri!!.toMultipartBodyPart(context, "attendance_file_evidence")
@@ -132,13 +142,11 @@ fun ManualAttendanceScreen(
                                 }
                             )
                         } else {
-                            Toast.makeText(context, "Masukkan foto atau file pendukung presensi terlebih dahulu", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Masukkan foto atau file pendukung presensi", Toast.LENGTH_SHORT).show()
                         }
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    enabled = submissionState !is SubmissionState.Loading
+                    modifier = Modifier.padding(16.dp),
+//                    enabled = submissionState !is SubmissionState.Loading
                 ) {
                     if (submissionState is SubmissionState.Loading) {
                         CircularProgressIndicator(
@@ -146,7 +154,7 @@ fun ManualAttendanceScreen(
                             modifier = Modifier.size(24.dp)
                         )
                     } else {
-                        Text("Submit Attendance")
+                        Icon(Icons.Default.Send, contentDescription = "Submit Attendance")
                     }
                 }
             }
@@ -166,6 +174,27 @@ fun ManualAttendanceScreen(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = submissionState !is SubmissionState.Loading
                 )
+//                Row(
+//                    Modifier.fillMaxWidth()
+//                        .height(56.dp)
+//                        .toggleable(
+//                            value = checkedState,
+//                            onValueChange = { onStateChange(!checkedState) },
+//                            role = Role.Checkbox
+//                        )
+//                        .padding(horizontal = 16.dp),
+//                    verticalAlignment = Alignment.CenterVertically
+//                ) {
+//                    Checkbox(
+//                        checked = checkedState,
+//                        onCheckedChange = null // null recommended for accessibility with screenreaders
+//                    )
+//                    Text(
+//                        text = "Option selection",
+//                        style = MaterialTheme.typography.bodyLarge,
+//                        modifier = Modifier.padding(start = 16.dp)
+//                    )
+//                }
 
                 Button(
                     onClick = { filePickerLauncher.launch("*/*") },

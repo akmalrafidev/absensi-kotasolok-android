@@ -290,7 +290,6 @@ fun QRCodeScannerScreen(
     }
 }
 
-
 @androidx.annotation.OptIn(ExperimentalGetImage::class)
 fun processImageProxy(
     barcodeScanner: BarcodeScanner,
@@ -299,31 +298,43 @@ fun processImageProxy(
     isProcessed: MutableState<Boolean>
 ) {
     val mediaImage = imageProxy.image
+
     if (mediaImage != null && !isProcessed.value) {
         val inputImage = InputImage.fromMediaImage(mediaImage, imageProxy.imageInfo.rotationDegrees)
+
         barcodeScanner.process(inputImage)
             .addOnSuccessListener { barcodes ->
+                var foundValidQrCode = false
+
+                // ✅ Use a regular for loop instead of forEach
                 for (barcode in barcodes) {
                     barcode.rawValue?.let { qrCode ->
                         if (!isProcessed.value) {
-                            isProcessed.value = true // Mark as processed
-                            onQrCodeScanned(qrCode)
-                            imageProxy.close()
-                            return@addOnSuccessListener
+                            Log.d("QRCodeScanner", "QR Code Scanned Successfully: $qrCode")
+
+                            isProcessed.value = true // Mark as processed to prevent multiple scans
+                            onQrCodeScanned(qrCode) // Trigger success callback
+                            foundValidQrCode = true
+                            return@addOnSuccessListener // ✅ This works because it's a normal for-loop
                         }
                     }
                 }
-                imageProxy.close()
+
+                if (!foundValidQrCode) {
+                    Log.w("QRCodeScanner", "Invalid QR Code detected. Resetting scanner.")
+                    isProcessed.value = false // Reset the scanner if no valid QR code was found
+                }
+
+                imageProxy.close() // Always close the image proxy to free resources
             }
             .addOnFailureListener {
                 Log.e("QRCodeScanner", "Barcode scanning failed", it)
-                imageProxy.close()
+                isProcessed.value = false // Reset scanning state after failure
+                imageProxy.close() // Ensure resources are released
             }
     } else {
-        imageProxy.close()
+        imageProxy.close() // Close the proxy even if the image is null
     }
 }
-
-
 
 

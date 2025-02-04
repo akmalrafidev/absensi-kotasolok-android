@@ -252,7 +252,7 @@ fun CheckoutScreen(
                     },
                     dismissButton = {
                         TextButton(onClick = { showDialog = false }) {
-                            Text("Kembali Mengisi Logbook")
+                            Text("Batal")
                         }
                     }
                 )

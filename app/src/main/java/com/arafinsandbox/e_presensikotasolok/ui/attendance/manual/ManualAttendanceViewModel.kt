@@ -34,6 +34,7 @@ class ManualAttendanceViewModel(private val context: Context) : ViewModel() {
         userLatLng: LatLng,
         file: MultipartBody.Part,
         description: String,
+//        isWorkOutside: Boolean, // New
         onSuccess: (String) -> Unit,
         onError: (String) -> Unit
     ) {
@@ -60,6 +61,10 @@ class ManualAttendanceViewModel(private val context: Context) : ViewModel() {
                         "text/plain".toMediaTypeOrNull(),
                         description
                     ),
+//                    "attendance_is_work_outside" to RequestBody.create(
+//                        "text/plain".toMediaTypeOrNull(),
+//                        isWorkOutside
+//                    ),
                     "attendance_entry_time" to RequestBody.create(
                         "text/plain".toMediaTypeOrNull(),
                         currentTime
@@ -86,6 +91,7 @@ class ManualAttendanceViewModel(private val context: Context) : ViewModel() {
                     entryStatus = request["attendance_entry_status"]!!,
                     entryDescription = request["attendance_entry_description"]!!,
                     entryTime = request["attendance_entry_time"]!!,
+//                    isWorkOutside = request["isWorkOutside"]!!,
                     entryLat = request["attendance_entry_lat_record"]!!,
                     entryLong = request["attendance_entry_long_record"]!!,
                     approvedBy = null,
