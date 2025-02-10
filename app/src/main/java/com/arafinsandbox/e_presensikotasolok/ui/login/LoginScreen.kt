@@ -65,7 +65,7 @@ fun LoginScreen(
         ) {
             // Centered Image
             Image(
-                painter = painterResource(id = R.drawable.logo_eattend_round),
+                painter = painterResource(id = R.drawable.logo_kominfo),
                 contentDescription = "App Logo",
                 modifier = Modifier.size(128.dp)
             )

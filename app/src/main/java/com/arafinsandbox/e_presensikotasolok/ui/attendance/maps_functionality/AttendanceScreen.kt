@@ -160,7 +160,7 @@ fun AttendanceScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Attendance") }) }
+        topBar = { TopAppBar(title = { Text("Presensi") }) }
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -209,7 +209,7 @@ fun AttendanceScreen(
                 }
 
                 TextButton(onClick = onNavigateToForm) {
-                    Text("Ada masalah? Rekam data presensi secara manual.")
+                    Text("Rekam data presensi secara manual.")
                 }
             }
         }

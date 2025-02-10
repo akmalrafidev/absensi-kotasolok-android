@@ -55,8 +55,6 @@ interface ApiService {
         @Header("Authorization") token: String
     ): Response<AttendanceResponse>
 
-
-
     @GET("user-attendance-history")
     suspend fun getAttendanceHistory(
         @Header("Authorization") token: String // Pass token in Authorization header

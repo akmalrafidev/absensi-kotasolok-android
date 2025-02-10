@@ -114,7 +114,7 @@ fun LeaveScreen(
                             .padding(paddingValues),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("No leave history available.")
+                        Text("Belum ada data cuti yang tersedia.")
                     }
                 } else {
                     Column(modifier = Modifier.padding(paddingValues)) {
