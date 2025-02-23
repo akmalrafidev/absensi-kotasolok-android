@@ -126,7 +126,7 @@ fun CheckoutScreen(
             OutlinedTextField(
                 value = exitDescription,
                 onValueChange = { exitDescription = it },
-                label = { Text("Deskripsi Jam Keluar") },
+                label = { Text("Apa yang Anda kerjakan hari ini?") },
                 placeholder = { Text("Opsional") },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = checkoutState !is CheckoutState.Loading
@@ -135,7 +135,7 @@ fun CheckoutScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             DropdownMenu(
-                label = { Text("Rating untuk Logbook") },
+                label = { Text("Bagaimana pengalaman bekerja Anda hari ini? (1 buruk, 5 terbaik)") },
                 options = (1..5).toList(),
                 selectedOption = logbookRating,
                 onOptionSelected = { logbookRating = it },

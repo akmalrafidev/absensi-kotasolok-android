@@ -3,17 +3,34 @@ package com.arafinsandbox.e_presensikotasolok.utils
 import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
+import android.location.LocationManager
 import android.os.Build
+import android.provider.Settings
 import android.util.Log
 
 fun Location.isMockLocation(): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        // Mock location detection is restricted in Android 12+
+    return try {
+        this.extras?.getBoolean("mockLocation", false) ?: false
+    } catch (e: Exception) {
         false
-    } else {
-        this.isFromMockProvider
     }
 }
+
+
+fun isGpsEnabled(context: Context): Boolean {
+    val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+    return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+}
+
+fun isDeveloperModeEnabled(context: Context): Boolean {
+    return try {
+        Settings.Global.getInt(context.contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED) == 1
+    } catch (e: Exception) {
+        false // Assume disabled if access is restricted
+    }
+}
+
+
 
 fun getMockLocationApps(context: Context): List<String> {
     val packageManager = context.packageManager

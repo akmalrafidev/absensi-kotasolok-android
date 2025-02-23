@@ -7,9 +7,9 @@ import okhttp3.logging.HttpLoggingInterceptor
 
 object RetrofitInstance {
 //    private const val API_LIVE_BASE_URL = "https://yourapi.example.com/"
-//    private const val API_DEV_REAL_DEVICE_BASE_URL = "http://10.44.10.68:8000/api/" // real device - ipv4
+    private const val API_DEV_REAL_DEVICE_BASE_URL = "http://192.168.108.156:8000/api/" // real device - ipv4
 
-    private const val API_DEV_EMULATOR_BASE_URL = "http://10.0.2.2:8000/api/" // emulator
+//    private const val API_DEV_EMULATOR_BASE_URL = "http://10.0.2.2:8000/api/" // emulator
 //    private const val BASE_URL = BuildConfig.BASE_URL
 
 
@@ -24,7 +24,7 @@ object RetrofitInstance {
 
     val apiService: ApiService by lazy {
         Retrofit.Builder()
-            .baseUrl(API_DEV_EMULATOR_BASE_URL)
+            .baseUrl(API_DEV_REAL_DEVICE_BASE_URL)
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()

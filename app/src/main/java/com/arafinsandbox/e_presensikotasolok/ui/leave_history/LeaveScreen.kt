@@ -61,7 +61,7 @@ fun LeaveScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Leave History") }) },
+        topBar = { TopAppBar(title = { Text("Riwayat Pengajuan Cuti") }) },
         floatingActionButton = {
             FloatingActionButton(onClick = { navController.navigate("leave_submission") }) {
                 Icon(Icons.Default.Add, contentDescription = "Add Leave")

@@ -1,7 +1,11 @@
 package com.arafinsandbox.e_presensikotasolok.ui.attendance.maps_functionality
 
 import android.Manifest
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.LocationManager
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -44,6 +48,7 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
+import com.arafinsandbox.e_presensikotasolok.utils.isDeveloperModeEnabled
 import com.arafinsandbox.e_presensikotasolok.utils.isMockLocation
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.model.LatLng
@@ -60,58 +65,94 @@ fun AttendanceScreen(
     navController: NavController
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val fusedLocationProviderClient = remember { LocationServices.getFusedLocationProviderClient(context) }
+
     var userLatLng by remember { mutableStateOf<LatLng?>(null) }
     var withinGeofence by remember { mutableStateOf(false) }
-    val lifecycleOwner = LocalLifecycleOwner.current
-    val fusedLocationProviderClient =
-        remember { LocationServices.getFusedLocationProviderClient(context) }
     var showDialog by remember { mutableStateOf(false) }
     var shouldNavigateHome by remember { mutableStateOf(false) }
-
+    var isDevModeEnabled by remember { mutableStateOf(false) }
 
     // Initialize FusedLocationHelper
     val fusedLocationHelper = remember { FusedLocationHelper(context) }
 
+    // Permission launcher for location
     val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (!isGranted) {
-            Toast.makeText(context, "Location permission denied", Toast.LENGTH_SHORT).show()
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        val fineLocationGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false
+        val coarseLocationGranted = permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false
+
+        if (fineLocationGranted || coarseLocationGranted) {
+            Log.d("AttendanceScreen", "Location permission granted")
+            fusedLocationHelper.startLocationUpdates(
+                onLocationUpdated = { location ->
+                    userLatLng = location
+                    withinGeofence = SphericalUtil.computeDistanceBetween(location, officeLatLng) <= 15
+                    Log.d("AttendanceScreen", "User location updated: $location, Within geofence: $withinGeofence")
+                },
+                onError = { error ->
+                    Log.e("AttendanceScreen", "Location error: $error")
+                }
+            )
+        } else {
+            Log.e("AttendanceScreen", "Location permission denied")
+            Toast.makeText(context, "Location permission is required!", Toast.LENGTH_SHORT).show()
         }
     }
 
-
-    // Start location updates when the screen loads
+    // Request permissions when the screen loads
     LaunchedEffect(Unit) {
-        permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-        fusedLocationHelper.startLocationUpdates(
-            onLocationUpdated = { location ->
-                userLatLng = location
-                withinGeofence = SphericalUtil.computeDistanceBetween(location, officeLatLng) <= 15
-                Log.d(
-                    "AttendanceScreen",
-                    "User location updated: $location, Within geofence: $withinGeofence"
-                )
-            },
-            onError = { error ->
-                Log.e("AttendanceScreen", "Location error: $error")
-            }
+        permissionLauncher.launch(
+            arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
         )
     }
 
+    // ✅ Ensure GPS is enabled before proceeding
+    LaunchedEffect(Unit) {
+        if (!isGpsEnabled(context)) {
+            Toast.makeText(context, "GPS is disabled. Please enable it.", Toast.LENGTH_LONG).show()
+            val intent = Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+            context.startActivity(intent)
+        }
+    }
+
+    // ✅ Detect Mock Location Usage & Developer Mode
+    LaunchedEffect(Unit) {
+        if (ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
+                if (location != null && location.isMockLocation()) {
+                    shouldNavigateHome = true
+                    showDialog = true
+                    Log.w("AttendanceScreen", "Mock Location Detected! Redirecting user.")
+                }
+            }.addOnFailureListener {
+                Log.e("AttendanceScreen", "Failed to fetch location: ${it.message}")
+            }
+        }
+
+//        if (isDeveloperModeEnabled(context)) {
+//            Log.w("AttendanceScreen", "Developer Mode is Enabled!")
+//            shouldNavigateHome = true
+//            showDialog = true
+//            isDevModeEnabled = true
+//        }
+    }
+
+    // ✅ Handle Lifecycle Changes (User Leaving the App)
     DisposableEffect(lifecycleOwner) {
         val lifecycleObserver = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_STOP -> {
-                    shouldNavigateHome = true // Mark as needing redirection
-                }
-
-                Lifecycle.Event.ON_START -> {
-                    if (shouldNavigateHome) {
-                        showDialog = true
-                    }
-                }
-
+                Lifecycle.Event.ON_STOP -> shouldNavigateHome = true
+                Lifecycle.Event.ON_START -> if (shouldNavigateHome) showDialog = true
                 else -> Unit
             }
         }
@@ -119,44 +160,15 @@ fun AttendanceScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(lifecycleObserver) }
     }
 
-// Redirect to home safely
+    // ✅ Redirect to home safely if a rule is violated
     LaunchedEffect(showDialog) {
         if (showDialog) {
-            delay(5000) // Small delay to ensure lifecycle stabilization
+            delay(2000) // Short delay before redirection
             navController.navigate("home") {
                 popUpTo(navController.graph.startDestinationId) { inclusive = true }
             }
             showDialog = false
         }
-    }
-
-    LaunchedEffect(Unit) {
-        if (ActivityCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_FINE_LOCATION
-            ) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            // TODO: Consider calling
-            //    ActivityCompat#requestPermissions
-            // here to request the missing permissions, and then overriding
-            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
-            //                                          int[] grantResults)
-            // to handle the case where the user grants the permission. See the documentation
-            // for ActivityCompat#requestPermissions for more details.
-            return@LaunchedEffect
-        }
-//        Mock Location
-//        fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
-//            if (location != null && location.isMockLocation()) {
-//                shouldNavigateHome = true
-//                showDialog = true
-//            }
-//        }.addOnFailureListener {
-//            Log.e("AttendanceScreen", "Failed to fetch location: ${it.message}")
-//        }
     }
 
     Scaffold(
@@ -220,7 +232,13 @@ fun AttendanceScreen(
         AlertDialog(
             onDismissRequest = { showDialog = false },
             title = { Text("Peringatan!", style = MaterialTheme.typography.titleLarge) },
-            text = { Text("Mohon tetap berada di aplikasi selama proses presensi dan pastikan Anda berada di lokasi kantor.") },
+            text = {
+                   if (isDevModeEnabled) {
+                       Text("Pastikan Anda mematikan mode developer terlebih dahulu.")
+                   } else {
+                       Text("Mohon tetap berada di aplikasi selama proses presensi dan pastikan Anda berada di lokasi kantor.")
+                   }
+            },
             confirmButton = {
                 TextButton(onClick = {
                     showDialog = false
@@ -277,4 +295,7 @@ fun ButtonSection(
     }
 }
 
-
+fun isGpsEnabled(context: Context): Boolean {
+    val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+    return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+}

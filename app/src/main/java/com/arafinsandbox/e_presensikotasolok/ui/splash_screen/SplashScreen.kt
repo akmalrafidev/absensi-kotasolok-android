@@ -17,7 +17,6 @@ import kotlinx.coroutines.delay
 fun SplashScreen(navController: NavController) {
     val context = LocalContext.current
 
-
     LaunchedEffect(Unit) {
         val isAuthenticated = AuthHelper.isUserAuthenticated(context)
         if (isAuthenticated) {
