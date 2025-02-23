@@ -12,6 +12,7 @@ import com.google.android.gms.maps.model.LatLng
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -91,10 +92,9 @@ class QRCodeViewModel(private val context: Context) : ViewModel() {
                     Log.d("QRCodeViewModel", "Attendance submission successful: $message")
                     onSuccess(message)
                 } else {
-//                    val errorMessage = response.errorBody()?.string() ?: "Submission failed."
-                    val errorMessage = "QR Code tidak valid! Silahkan scan ulang."
-                    Log.e("QRCodeViewModel", "Attendance submission failed: ${errorMessage}")
-                    onError(errorMessage)
+                    val errorJson = response.errorBody()?.string()
+                    val errorMessage = JSONObject(errorJson).optString("message", "QR Code sudah tidak berlaku.") // Extract message
+                    onError(errorMessage) // Pass the extracted message to the UI
                 }
             } catch (e: Exception) {
                 Log.e("QRCodeViewModel", "Error submitting attendance: ${e.message}")

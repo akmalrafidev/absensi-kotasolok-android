@@ -126,8 +126,8 @@ fun ProfileScreen(
         if (showLogoutDialog) {
             AlertDialog(
                 onDismissRequest = { showLogoutDialog = false },
-                title = { Text("Logout Confirmation") },
-                text = { Text("Are you sure you want to log out?") },
+                title = { Text("Logout") },
+                text = { Text("Apakah Anda yakin ingin logout dari aplikasi?") },
                 confirmButton = {
                     TextButton(
                         onClick = {
@@ -151,7 +151,7 @@ fun ProfileScreen(
                 },
                 dismissButton = {
                     TextButton(onClick = { showLogoutDialog = false }) {
-                        Text("Cancel")
+                        Text("Batal")
                     }
                 }
             )
@@ -192,15 +192,15 @@ fun ProfileContent(
         Text("${data.userFirstName ?: ""} ${data.userLastName ?: ""}", style = MaterialTheme.typography.headlineMedium)
         Text("NIP: ${data.userNip ?: "N/A"}", style = MaterialTheme.typography.bodyMedium)
         Spacer(modifier = Modifier.height(8.dp))
-        Text("Job Title: ${data.jobTitle?.jobTitleName ?: "N/A"}", style = MaterialTheme.typography.bodyMedium)
-        Text("Work Unit: ${data.workUnits?.workUnitName ?: "N/A"}", style = MaterialTheme.typography.bodyMedium)
+        Text("Jabatan: ${data.jobTitle?.jobTitleName ?: "N/A"}", style = MaterialTheme.typography.bodyMedium)
+        Text("Unit Kerja: ${data.workUnits?.workUnitName ?: "N/A"}", style = MaterialTheme.typography.bodyMedium)
 
         Spacer(modifier = Modifier.height(32.dp))
 
         // Menu List
         ProfileMenu(
             items = listOf(
-                ProfileMenuItem("Leaves", Icons.Default.AccountBox, onLeavesClick),
+                ProfileMenuItem("Data dan Pengajuan Cuti", Icons.Default.AccountBox, onLeavesClick),
                 ProfileMenuItem("Logout", Icons.Default.ExitToApp, onLogoutClick)
             )
         )

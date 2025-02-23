@@ -11,6 +11,7 @@ import androidx.room.Room
 import com.arafinsandbox.e_presensikotasolok.data.repositories.UserRepository
 import com.arafinsandbox.e_presensikotasolok.data.room_database.TokenDatabase
 import com.arafinsandbox.e_presensikotasolok.ui.login.LoginViewModel
+import com.arafinsandbox.e_presensikotasolok.utils.SharedPreferencesHelper
 import com.example.compose.EPresensiKotaSolokTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,6 +20,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        SharedPreferencesHelper.resetOnFirstLaunch(applicationContext)
 
         // Initialize Room database
 //        val db = Room.databaseBuilder(applicationContext, TokenDatabase::class.java, "user_token_db141101").build()

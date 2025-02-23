@@ -88,6 +88,22 @@ fun QRCodeScannerScreen(
     var showDialog by remember { mutableStateOf(false) }
     var shouldNavigateHome by remember { mutableStateOf(false) }
 
+    var showErrorDialog by remember { mutableStateOf(false) }
+    var showSuccessDialog by remember { mutableStateOf(false) }
+    var dialogMessage by remember { mutableStateOf("") }
+
+    // Handle error response
+    val onError: (String) -> Unit = { message ->
+        dialogMessage = message
+        showErrorDialog = true // Show error AlertDialog
+    }
+
+    // Handle success response
+    val onSuccess: (String) -> Unit = { message ->
+        dialogMessage = message
+        showSuccessDialog = true // Show success AlertDialog
+    }
+
     DisposableEffect(lifecycleOwner) {
         val lifecycleObserver = LifecycleEventObserver { _, event ->
             when (event) {
@@ -139,14 +155,14 @@ fun QRCodeScannerScreen(
         }
 
 //         Mock Location
-//        fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
-//            if (location != null && location.isMockLocation()) {
-//                shouldNavigateHome = true
-//                showDialog = true
-//            }
-//        }.addOnFailureListener {
-//            Log.e("AttendanceScreen", "Failed to fetch location: ${it.message}")
-//        }
+        fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
+            if (location != null && location.isMockLocation()) {
+                shouldNavigateHome = true
+                showDialog = true
+            }
+        }.addOnFailureListener {
+            Log.e("AttendanceScreen", "Failed to fetch location: ${it.message}")
+        }
     }
 
     // Request permission launcher
@@ -208,8 +224,8 @@ fun QRCodeScannerScreen(
                                             qrCode = qrCode,
                                             userLatLng = userLatLng,
                                             deviceId = deviceId,
-                                            onSuccess = onSubmissionSuccess,
-                                            onError = onSubmissionError
+                                            onSuccess = onSuccess,
+                                            onError = onError
                                         )
 
 
@@ -275,7 +291,7 @@ fun QRCodeScannerScreen(
         AlertDialog(
             onDismissRequest = { showDialog = false },
             title = { Text("Peringatan!", style = MaterialTheme.typography.titleLarge) },
-            text = { Text("Mohon tetap berada di aplikasi selama proses presensi dan pastikan Anda berada di lokasi kantor dan mematikan aplikasi Mock Location.") },
+            text = { Text("Pastikan Anda berada di aplikasi selama presensi.") },
             confirmButton = {
                 TextButton(onClick = {
                     showDialog = false
@@ -284,6 +300,41 @@ fun QRCodeScannerScreen(
                     }
                 }) {
                     Text("Tutup")
+                }
+            }
+        )
+    }
+
+    if (showErrorDialog) {
+        AlertDialog(
+            onDismissRequest = { showErrorDialog = false },
+            title = { Text("Peringatan") },
+            text = { Text(dialogMessage) },
+            confirmButton = {
+                TextButton(onClick = { showErrorDialog = false
+                    navController.navigate("home") {
+                        popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                    }}) {
+                    Text("Tutup")
+                }
+            }
+        )
+    }
+
+    // Success Dialog (Navigates to Home when dismissed)
+    if (showSuccessDialog) {
+        AlertDialog(
+            onDismissRequest = { showSuccessDialog = false },
+            title = { Text("Presensi Berhasil") },
+            text = { Text(dialogMessage) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showSuccessDialog = false
+                    navController.navigate("home") {
+                        popUpTo(0) { inclusive = true } // Clears all stack routes and navigates to home
+                    }
+                }) {
+                    Text("OK")
                 }
             }
         )

@@ -69,7 +69,7 @@ fun LeaveSubmissionFormScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Leave Submission") }) }
+        topBar = { TopAppBar(title = { Text("Pengajuan Cuti") }) }
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -79,7 +79,7 @@ fun LeaveSubmissionFormScreen(
         ) {
             // Date Picker for Leave From
             DatePickerFieldWithButton(
-                label = "Leave From",
+                label = "Pilih Tanggal Awal Cuti",
                 date = fromDate,
                 onDateSelected = { fromDate = it },
                 enabled = isFormEnabled
@@ -89,7 +89,7 @@ fun LeaveSubmissionFormScreen(
 
             // Date Picker for Leave To
             DatePickerFieldWithButton(
-                label = "Leave To",
+                label = "Pilih Tanggal Akhir Cuti",
                 date = toDate,
                 onDateSelected = { selectedDate ->
                     if (selectedDate >= fromDate) {
@@ -105,14 +105,14 @@ fun LeaveSubmissionFormScreen(
 
             // Dropdown for Leave Type
             DropdownLeaveTypeField(
-                label = "Leave Type",
+                label = "Jenis Cuti",
                 options = listOf(
                     "Sick",
                     "Maternity",
                     "Yearly",
                     "Important Reasons",
-                    "Major",
-                    "Other"
+//                    "Major",
+//                    "Other"
                 ),
                 selectedOption = leaveType,
                 onOptionSelected = { leaveType = it },
@@ -125,7 +125,7 @@ fun LeaveSubmissionFormScreen(
             OutlinedTextField(
                 value = address,
                 onValueChange = { address = it },
-                label = { Text("Address") },
+                label = { Text("Alamat selama cuti") },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = isFormEnabled
             )
@@ -136,7 +136,7 @@ fun LeaveSubmissionFormScreen(
             OutlinedTextField(
                 value = phone,
                 onValueChange = { phone = it },
-                label = { Text("Phone") },
+                label = { Text("Nomor telpon selama cuti") },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = isFormEnabled
             )
@@ -147,7 +147,7 @@ fun LeaveSubmissionFormScreen(
             OutlinedTextField(
                 value = description,
                 onValueChange = { description = it },
-                label = { Text("Description") },
+                label = { Text("Deskripsi pengajuan cuti") },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(100.dp),
@@ -160,7 +160,7 @@ fun LeaveSubmissionFormScreen(
             Button(
                 onClick = {
                     if (fromDate.isEmpty() || toDate.isEmpty() || leaveType.isEmpty() || address.isEmpty() || phone.isEmpty() || description.isEmpty()) {
-                        Toast.makeText(context, "All fields are required.", Toast.LENGTH_SHORT)
+                        Toast.makeText(context, "Mohon isi semua form.", Toast.LENGTH_SHORT)
                             .show()
                     } else {
                         val leaveRequest = LeaveRequest(
@@ -183,7 +183,7 @@ fun LeaveSubmissionFormScreen(
                         modifier = Modifier.size(24.dp)
                     )
                 } else {
-                    Text("Submit")
+                    Text("Kirim Pengajuan Cuti")
                 }
             }
         }
@@ -287,7 +287,7 @@ fun DatePickerFieldWithButton(
         modifier = Modifier.fillMaxWidth()
     ) {
         Text(
-            text = if (date.isEmpty()) "No date selected" else date,
+            text = if (date.isEmpty()) "Tanggal belum terpilih" else date,
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.padding(bottom = 8.dp)
         )

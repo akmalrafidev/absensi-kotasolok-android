@@ -105,18 +105,7 @@ fun HomeScreen(
             // for ActivityCompat#requestPermissions for more details.
             return@LaunchedEffect
         }
-//        Mock Location
-//        fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
-//            if (location != null && location.isMockLocation()) {
-//                shouldNavigateHome = true
-//                showDialog = true
-//            }
-//        }.addOnFailureListener {
-//            Log.e("AttendanceScreen", "Failed to fetch location: ${it.message}")
-//        }
     }
-
-
 
     // Request permission launcher
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -315,8 +304,6 @@ fun HomeScreen(
         }
     }
 }
-
-
 
 @Composable
 fun LiveClock() {

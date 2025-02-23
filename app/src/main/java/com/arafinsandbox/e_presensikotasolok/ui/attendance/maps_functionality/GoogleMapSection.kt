@@ -15,9 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.ActivityCompat
+import com.google.android.gms.location.LocationServices
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.MapView
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CircleOptions
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
@@ -79,38 +81,52 @@ fun GoogleMapSection(
                         .strokeWidth(2f)
                 )
 
-                // Center the camera on the geofence and user's location
-                userLatLng?.let {
-                    googleMap.moveCamera(
-                        CameraUpdateFactory.newLatLngBounds(
-                            LatLngBounds.builder()
-                                .include(officeLatLng) // Include geofence center
-                                .include(it) // Include user location
-                                .build(),
-                            200 // Padding
-                        )
-                    )
-                }
+                // Move the camera to the office location initially
+                googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(officeLatLng, 17f))
             }
         }
     )
 
-    // Observe user location updates and update marker dynamically
+    // 🔵 Fetch and Update User Location on Screen Load
+    LaunchedEffect(Unit) {
+        val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
+        if (ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+                if (location != null) {
+                    val userLatLng = LatLng(location.latitude, location.longitude)
+                    onLocationUpdated(userLatLng) // Send the location to AttendanceScreen
+                }
+            }.addOnFailureListener {
+                Log.e("GoogleMapSection", "Failed to fetch initial location: ${it.message}")
+            }
+        }
+    }
+
+    // 🔵 Observe user location updates and update marker dynamically
     LaunchedEffect(userLatLng) {
         userLatLng?.let { location ->
             googleMapInstance?.let { googleMap ->
-                // Update or add the user marker
-                userMarker?.remove() // Remove the previous marker
+                // Remove previous marker before adding a new one
+                userMarker?.remove()
                 userMarker = googleMap.addMarker(
                     MarkerOptions()
                         .position(location)
                         .title("Your Location")
                         .snippet("Current Position")
+                        .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_BLUE)) // 🔵 Blue Pinpoint
                 )
+
+                // Move the camera to user's location on first update
+                googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(location, 17f))
             }
         }
     }
 }
+
 
 
 
