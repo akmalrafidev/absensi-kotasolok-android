@@ -177,7 +177,7 @@ fun ProfileContent(
         // Profile Picture
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
-                .data("http://10.0.2.2:8000/storage/${data.userPhotoUrl}") // Replace 127.0.0.1 with 10.0.2.2, change with live web
+                .data("https://eattend-thesis.site/storage/${data.userPhotoUrl}") // Replace 127.0.0.1 with 10.0.2.2, change with live web
                 .build(),
             contentDescription = "Profile Picture",
             modifier = Modifier
