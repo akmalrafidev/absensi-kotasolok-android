@@ -73,7 +73,7 @@ interface ApiService {
         @Part("attendance_entry_status") entryStatus: RequestBody,
         @Part("attendance_entry_description") entryDescription: RequestBody,
         @Part("attendance_entry_time") entryTime: RequestBody,
-//        @Part("attendance_is_work_outside") isWorkOutside: RequestBody,
+        @Part("attendance_is_work_outside") isWorkOutside: RequestBody,
         @Part("attendance_entry_lat_record") entryLat: RequestBody,
         @Part("attendance_entry_long_record") entryLong: RequestBody,
         @Part("attendance_approved_by") approvedBy: RequestBody?,

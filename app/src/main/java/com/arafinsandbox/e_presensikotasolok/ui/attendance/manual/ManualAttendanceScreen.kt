@@ -14,11 +14,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Send
@@ -32,6 +34,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TopAppBar
@@ -62,13 +65,18 @@ import java.io.File
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ManualAttendanceScreen(
-    manualAttendanceViewModel: ManualAttendanceViewModel = viewModel(factory = ManualAttendanceViewModelFactory(LocalContext.current)),
+    manualAttendanceViewModel: ManualAttendanceViewModel = viewModel(
+        factory = ManualAttendanceViewModelFactory(
+            LocalContext.current
+        )
+    ),
     navController: NavController
 ) {
     val context = LocalContext.current
     val fusedLocationClient = remember { LocationServices.getFusedLocationProviderClient(context) }
 
     var userLatLng by remember { mutableStateOf<LatLng?>(null) }
+    var isWorkOutside by remember { mutableStateOf(false) }
     var isFetchingLocation by remember { mutableStateOf(true) }
     val submissionState by manualAttendanceViewModel.submissionState.collectAsState()
 
@@ -102,7 +110,8 @@ fun ManualAttendanceScreen(
             }
         }.addOnFailureListener {
             isFetchingLocation = false
-            Toast.makeText(context, "Error retrieving location: ${it.message}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Error retrieving location: ${it.message}", Toast.LENGTH_SHORT)
+                .show()
         }
     }
 
@@ -129,11 +138,15 @@ fun ManualAttendanceScreen(
                 FloatingActionButton(
                     onClick = {
                         if (selectedFileUri != null && userLatLng != null) {
-                            val file = selectedFileUri!!.toMultipartBodyPart(context, "attendance_file_evidence")
+                            val file = selectedFileUri!!.toMultipartBodyPart(
+                                context,
+                                "attendance_file_evidence"
+                            )
                             manualAttendanceViewModel.submitManualAttendance(
                                 userLatLng = userLatLng!!,
                                 file = file,
                                 description = description,
+                                isWorkOutside = if (isWorkOutside) 1 else 0, // Pass boolean value
                                 onSuccess = { message ->
                                     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                                     navController.navigate("home") {
@@ -144,8 +157,13 @@ fun ManualAttendanceScreen(
                                     Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
                                 }
                             )
+
                         } else {
-                            Toast.makeText(context, "Masukkan foto atau file pendukung presensi", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                context,
+                                "Masukkan foto atau file pendukung presensi",
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
                     },
                     modifier = Modifier.padding(16.dp),
@@ -193,28 +211,18 @@ fun ManualAttendanceScreen(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = submissionState !is SubmissionState.Loading
                 )
-//                Row(
-//                    Modifier.fillMaxWidth()
-//                        .height(56.dp)
-//                        .toggleable(
-//                            value = checkedState,
-//                            onValueChange = { onStateChange(!checkedState) },
-//                            role = Role.Checkbox
-//                        )
-//                        .padding(horizontal = 16.dp),
-//                    verticalAlignment = Alignment.CenterVertically
-//                ) {
-//                    Checkbox(
-//                        checked = checkedState,
-//                        onCheckedChange = null // null recommended for accessibility with screenreaders
-//                    )
-//                    Text(
-//                        text = "Option selection",
-//                        style = MaterialTheme.typography.bodyLarge,
-//                        modifier = Modifier.padding(start = 16.dp)
-//                    )
-//                }
 
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(text = "Dinas di luar kantor?")
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Switch(
+                        checked = isWorkOutside,
+                        onCheckedChange = { isWorkOutside = it }
+                    )
+                }
                 Button(
                     onClick = { filePickerLauncher.launch("*/*") },
                     modifier = Modifier.fillMaxWidth()
@@ -223,7 +231,10 @@ fun ManualAttendanceScreen(
                 }
 
                 selectedFileUri?.let {
-                    Text(text = "File yang dipilih: ${it.lastPathSegment}", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = "File yang dipilih: ${it.lastPathSegment}",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
                 }
 
                 if (submissionState is SubmissionState.Error) {
@@ -237,7 +248,6 @@ fun ManualAttendanceScreen(
         }
     }
 }
-
 
 
 fun Uri.toMultipartBodyPart(context: Context, partName: String): MultipartBody.Part {
