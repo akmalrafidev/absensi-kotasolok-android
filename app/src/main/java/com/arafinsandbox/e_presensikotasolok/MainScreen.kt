@@ -115,8 +115,8 @@ fun MainScreen() {
             composable("attendance_feature") {
                 AttendanceScreen(
                     officeLatLng = LatLng(
-                        -0.7988881093095385,
-                        100.65257163326655,
+                        -0.7990286,
+                        100.6524585,
                     ), // Example office location
                     onLocationAcquired = { userLatLng ->
                         Log.d("MainScreen", "User's location: $userLatLng")

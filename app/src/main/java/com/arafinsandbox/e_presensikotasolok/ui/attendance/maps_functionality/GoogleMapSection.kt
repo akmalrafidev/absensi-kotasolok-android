@@ -75,7 +75,7 @@ fun GoogleMapSection(
                 googleMap.addCircle(
                     CircleOptions()
                         .center(officeLatLng)
-                        .radius(15.0) // 15 meters
+                        .radius(25.0) // 15 meters
                         .strokeColor(Color.BLUE)
                         .fillColor(0x30415F91) // Semi-transparent blue
                         .strokeWidth(2f)

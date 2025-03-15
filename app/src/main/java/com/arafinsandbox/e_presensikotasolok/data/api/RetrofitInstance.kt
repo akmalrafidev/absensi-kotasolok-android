@@ -25,7 +25,7 @@ object RetrofitInstance {
 
     val apiService: ApiService by lazy {
         Retrofit.Builder()
-            .baseUrl(API_DEV_REAL_DEVICE_BASE_URL)
+            .baseUrl(API_LIVE_BASE_URL)
             .client(client)
             .addConverterFactory(GsonConverterFactory.create())
             .build()
