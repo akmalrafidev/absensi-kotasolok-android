@@ -48,6 +48,8 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
+import com.arafinsandbox.e_presensikotasolok.ui.splash_screen.FakeGPSWarningDialog
+import com.arafinsandbox.e_presensikotasolok.ui.splash_screen.isFakeGPSAppInstalled
 import com.arafinsandbox.e_presensikotasolok.utils.isDeveloperModeEnabled
 import com.arafinsandbox.e_presensikotasolok.utils.isMockLocation
 import com.google.android.gms.location.LocationServices
@@ -89,7 +91,7 @@ fun AttendanceScreen(
             fusedLocationHelper.startLocationUpdates(
                 onLocationUpdated = { location ->
                     userLatLng = location
-                    withinGeofence = SphericalUtil.computeDistanceBetween(location, officeLatLng) <= 15
+                    withinGeofence = SphericalUtil.computeDistanceBetween(location, officeLatLng) <= 25
                     Log.d("AttendanceScreen", "User location updated: $location, Within geofence: $withinGeofence")
                 },
                 onError = { error ->
@@ -122,30 +124,30 @@ fun AttendanceScreen(
     }
 
     // ✅ Detect Mock Location Usage & Developer Mode
-    LaunchedEffect(Unit) {
-        if (ActivityCompat.checkSelfPermission(
-                context,
-                Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
-        ) {
-            fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
-                if (location != null && location.isMockLocation()) {
-                    shouldNavigateHome = true
-                    showDialog = true
-                    Log.w("AttendanceScreen", "Mock Location Detected! Redirecting user.")
-                }
-            }.addOnFailureListener {
-                Log.e("AttendanceScreen", "Failed to fetch location: ${it.message}")
-            }
-        }
-
+//    LaunchedEffect(Unit) {
+//        if (ActivityCompat.checkSelfPermission(
+//                context,
+//                Manifest.permission.ACCESS_FINE_LOCATION
+//            ) == PackageManager.PERMISSION_GRANTED
+//        ) {
+//            fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
+//                if (location != null && location.isMockLocation()) {
+//                    shouldNavigateHome = true
+//                    showDialog = true
+//                    Log.w("AttendanceScreen", "Mock Location Detected! Redirecting user.")
+//                }
+//            }.addOnFailureListener {
+//                Log.e("AttendanceScreen", "Failed to fetch location: ${it.message}")
+//            }
+//        }
+//
 //        if (isDeveloperModeEnabled(context)) {
 //            Log.w("AttendanceScreen", "Developer Mode is Enabled!")
 //            shouldNavigateHome = true
 //            showDialog = true
 //            isDevModeEnabled = true
 //        }
-    }
+//    }
 
     // ✅ Handle Lifecycle Changes (User Leaving the App)
     DisposableEffect(lifecycleOwner) {
@@ -169,6 +171,30 @@ fun AttendanceScreen(
             }
             showDialog = false
         }
+    }
+
+    // ✅ Detect Fake GPS Apps Before Proceeding
+
+    var showFakeGPSWarning by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        if (isFakeGPSAppInstalled(context)) {
+            Log.e("AttendanceScreen", "🚨 Fake GPS detected! Blocking access.")
+            showFakeGPSWarning = true
+        } else {
+            // Request permissions if no fake GPS is detected
+            permissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+    }
+
+    // 🚨 Show Warning Dialog if Fake GPS is detected
+    if (showFakeGPSWarning) {
+        FakeGPSWarningDialog(context)
     }
 
     Scaffold(

@@ -41,4 +41,41 @@
             android:value="AIzaSyCJm8WZ8PdG2hsNJ9jEenAXFSflVkUYPtc" />
     </application>
 
+
+    <queries>
+        <package android:name="com.lexa.fakegps" />
+        <package android:name="com.blogspot.newapphorizons.fakegps" />
+        <package android:name="com.fakegps.mock" />
+        <package android:name="com.gpsjoystick" />
+        <package android:name="com.locationchanger.fakegps" />
+        <package android:name="com.incorporateapps.fakegps.fre" />
+        <package android:name="ru.gavrikov.mocklocations" />
+        <package android:name="com.incorporateapps.fakegps.run" />
+        <package android:name="com.fakegps.floater" />
+        <package android:name="com.fakegps.locationchanger" />
+        <package android:name="com.incorporateapps.fakegps.go" />
+        <package android:name="org.hola.gpslocation" />
+        <package android:name="com.theappninjas.gpsjoystick" />
+        <package android:name="com.fakegps.free" />
+        <package android:name="com.expertapp.fakegps" />
+        <package android:name="com.fakegps.movement" />
+        <package android:name="com.hola.fakegps" />
+        <package android:name="com.bytedev.fakegps" />
+        <package android:name="com.spoofer.go" />
+        <package android:name="com.fakegps.pro" />
+        <package android:name="com.theappninjas.fakegpsjoystick" />
+        <package android:name="com.rosteam.gpsemulator" />
+        <package android:name="com.fakegps.locationchangerpro" />
+        <package android:name="com.fakegps.fakegpsjoystick" />
+        <package android:name="com.virtualfakegps.joystick" />
+        <package android:name="com.fakegps.locationchangerfree" />
+        <package android:name="com.gpsspoof.pro" />
+        <package android:name="com.gpsjoystick.advanced" />
+        <package android:name="com.gpsfaker.fakegps" />
+        <package android:name="com.fakegpspro.android" />
+        <package android:name=
+            "com.mobile.fakelocation" />
+        <package android:name="fake.gps.location.emulator" />
+    </queries>
+
 </manifest>
