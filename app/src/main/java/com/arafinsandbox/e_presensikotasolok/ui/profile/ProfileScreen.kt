@@ -192,8 +192,7 @@ fun ProfileContent(
         Text("${data.userFirstName ?: ""} ${data.userLastName ?: ""}", style = MaterialTheme.typography.headlineMedium)
         Text("NIP: ${data.userNip ?: "N/A"}", style = MaterialTheme.typography.bodyMedium)
         Spacer(modifier = Modifier.height(8.dp))
-        Text("Jabatan: ${data.jobTitle?.jobTitleName ?: "N/A"}", style = MaterialTheme.typography.bodyMedium)
-        Text("Unit Kerja: ${data.workUnits?.workUnitName ?: "N/A"}", style = MaterialTheme.typography.bodyMedium)
+        Text("Unit Kerja: ${data.userWorkUnit ?: "N/A"}", style = MaterialTheme.typography.bodyMedium) // Updated field
 
         Spacer(modifier = Modifier.height(32.dp))
 

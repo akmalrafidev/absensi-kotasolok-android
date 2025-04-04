@@ -39,7 +39,7 @@ fun AttendanceHistoryScreen(
                 data
             } else {
                 data.filter { record ->
-                    val entryDate = record.attendanceEntryTime ?: return@filter false
+                    val entryDate = record.entryTime ?: return@filter false
                     val entryTime = parseDate(entryDate)
                     val fromTime = parseDate(fromDate)
                     val toTime = parseDate(toDate)
@@ -151,6 +151,7 @@ fun AttendanceHistoryHeader() {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Text(
             text = "Riwayat Absensi",
@@ -177,15 +178,16 @@ fun AttendanceCard(record: AttendanceHistoryItem, onClick: () -> Unit) {
             modifier = Modifier.padding(16.dp)
         ) {
             Text(
-                "Date: ${formatDateTime(record.attendanceEntryTime)}",
+//                "Date: ${formatDateTime(record.entryTime)}",
+                "Tanggal: ${record.date}",
                 style = MaterialTheme.typography.bodyLarge
             )
             Text(
-                "Entry Status: ${record.attendanceEntryStatus ?: "No Data"}",
+                "Status Presensi Masuk: ${record.status ?: "No Data"}",
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(
-                "Exit Status: ${record.attendanceExitStatus ?: "No Data"}",
+                "Status Presensi Keluar: ${record.exitStatus ?: "No Data"}",
                 style = MaterialTheme.typography.bodyMedium
             )
         }

@@ -48,7 +48,8 @@ class ProfileViewModel(private val context: Context) : ViewModel() {
                 // Make the API call
                 val response = RetrofitInstance.apiService.getUserData("Bearer $token")
                 if (response.isSuccessful && response.body() != null) {
-                    _profileState.value = ProfileState.Success(response.body()!!.userDataFromResponse)
+                    val userData = response.body()!!.userDataFromResponse
+                    _profileState.value = ProfileState.Success(userData)
                 } else {
                     Log.e("ProfileViewModel", "API call failed: ${response.code()}")
                     _profileState.value = ProfileState.Error("Failed to load profile data.")
