@@ -11,6 +11,7 @@ import com.arafinsandbox.e_presensikotasolok.data.model.HomeResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.LeaveRequest
 import com.arafinsandbox.e_presensikotasolok.data.model.LoginResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.LogoutResponse
+import com.arafinsandbox.e_presensikotasolok.data.model.OfficeDataResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.UserAttendanceHistoryResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.UserDataResponse
 import com.arafinsandbox.e_presensikotasolok.data.model.UserLeaveDataResponse
@@ -48,6 +49,12 @@ interface ApiService {
         @Body attendanceData: AttendanceRequest,
         @Header("Authorization") token: String
     ): Response<AttendanceResponse>
+
+    @GET("attendance/get-office-data")
+    suspend fun getUserOfficeData(
+        @Header("Authorization") token: String
+    ): Response<OfficeDataResponse>
+
 
     @POST("attendance/check-out")
     suspend fun submitCheckoutAttendance(

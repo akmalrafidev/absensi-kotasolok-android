@@ -114,20 +114,22 @@ fun MainScreen() {
 
             composable("attendance_feature") {
                 AttendanceScreen(
-                    officeLatLng = LatLng(
-                        -0.7990286,
-                        100.6524585,
-                    ), // Example office location
-                    onLocationAcquired = { userLatLng ->
-                        Log.d("MainScreen", "User's location: $userLatLng")
-                        // Handle acquired location here if needed
-                    },
-                    onNavigateToQrScan = {
-                        nestedNavController.navigate("qr_scan")
-                    },
-                    onNavigateToForm = {
-                        nestedNavController.navigate("manual_form")
-                    },
+//                    officeLatLng = LatLng(
+//                        -0.7990286,
+//                        100.6524585,
+//                    ), // Example office location
+//
+//                    onLocationAcquired = { userLatLng ->
+//                        Log.d("MainScreen", "User's location: $userLatLng")
+//                        // Handle acquired location here if needed
+//                    },
+//                    onNavigateToQrScan = {
+//                        // Make sure the lat/lng are passed in the route parameters
+//                        nestedNavController.navigate("qr_scan/${userLat?.latitude}/${userLatLng?.longitude}")
+//                    },
+//                    onNavigateToForm = {
+//                        nestedNavController.navigate("manual_form")
+//                    },
                     navController = nestedNavController
 //                    onPermissionsDenied = {
 //                        // Handle denied permissions
@@ -173,7 +175,6 @@ fun MainScreen() {
                         onSubmissionError = { error ->
                             Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
                             nestedNavController.popBackStack() // ✅ Navigate back on failure
-
                         },
                         onScanCancel = {
                             nestedNavController.popBackStack()
