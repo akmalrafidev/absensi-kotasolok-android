@@ -70,14 +70,12 @@ import kotlinx.coroutines.delay
 @Composable
 fun AttendanceScreen(
     navController: NavController,
-//    attendanceViewModel: AttendanceViewModel = viewModel(),
-    officeViewModel: OfficeViewModel = viewModel(factory = OfficeViewModelFactory(LocalContext.current)) // Keep this one
+    officeViewModel: OfficeViewModel = viewModel(factory = OfficeViewModelFactory(LocalContext.current))
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val fusedLocationProviderClient = remember { LocationServices.getFusedLocationProviderClient(context) }
 
-    // Fetching office state from the view model
     val officeState by officeViewModel.officeState.collectAsState()
 
     var userLatLng by remember { mutableStateOf<LatLng?>(null) }
@@ -87,9 +85,7 @@ fun AttendanceScreen(
     var isDevModeEnabled by remember { mutableStateOf(false) }
     var showFakeGPSWarning by remember { mutableStateOf(false) }
 
-    // Loading state
     val isLoading = officeState is OfficeUiState.Loading
-
     val fusedLocationHelper = remember { FusedLocationHelper(context) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -100,23 +96,6 @@ fun AttendanceScreen(
 
         if (fineLocationGranted || coarseLocationGranted) {
             Log.d("AttendanceScreen", "Location permission granted")
-            fusedLocationHelper.startLocationUpdates(
-                onLocationUpdated = { location ->
-                    userLatLng = location
-                    val office = (officeState as? OfficeUiState.Success)?.office?.firstOrNull()
-                    office?.let {
-                        val cleanLat = it.latitude.replace("−", "-") // <- Unicode minus to ASCII minus
-                        val cleanLng = it.longitude.replace("−", "-")
-                        val officeLatLng = LatLng(cleanLat.toDouble(), cleanLng.toDouble())
-
-                        withinGeofence = SphericalUtil.computeDistanceBetween(location, officeLatLng) <= it.geofenceRadius.toDouble()
-                        Log.d("AttendanceScreen", "User location: $location, Office: $officeLatLng, Within geofence: $withinGeofence")
-                    }
-                },
-                onError = { error ->
-                    Log.e("AttendanceScreen", "Location error: $error")
-                }
-            )
         } else {
             Toast.makeText(context, "Location permission is required!", Toast.LENGTH_SHORT).show()
         }
@@ -141,6 +120,32 @@ fun AttendanceScreen(
     LaunchedEffect(Unit) {
         if (isFakeGPSAppInstalled(context)) {
             showFakeGPSWarning = true
+        }
+    }
+
+    // Start location updates when office data is ready
+    LaunchedEffect(officeState) {
+        if (officeState is OfficeUiState.Success) {
+            fusedLocationHelper.startLocationUpdates(
+                onLocationUpdated = { location ->
+                    userLatLng = location
+
+                    val office = (officeState as? OfficeUiState.Success)?.office?.firstOrNull()
+                    val officeLat = office?.latitude?.replace("−", "-")?.toDoubleOrNull()
+                    val officeLng = office?.longitude?.replace("−", "-")?.toDoubleOrNull()
+
+                    if (officeLat != null && officeLng != null && location != null) {
+                        val officeLatLng = LatLng(officeLat, officeLng)
+                        val distance = SphericalUtil.computeDistanceBetween(location, officeLatLng)
+                        Log.d("GeoCheck", "Distance to office: $distance")
+                        withinGeofence = distance <= (office.geofenceRadius.toDoubleOrNull() ?: 25.0)
+                    }
+
+                    Log.d("GeofenceDebug", "User: $location, Office: $officeLat,$officeLng, Radius: ${office?.geofenceRadius}")
+
+                },
+                onError = { error -> Log.e("AttendanceScreen", "Location error: $error") }
+            )
         }
     }
 
@@ -176,37 +181,32 @@ fun AttendanceScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // Show loading indicator while fetching office data
             if (isLoading) {
                 CircularProgressIndicator(modifier = Modifier.fillMaxSize())
             } else {
-                // Show map with office location dynamically
+                val office = (officeState as? OfficeUiState.Success)?.office?.firstOrNull()
+                val officeLat = office?.latitude?.replace("−", "-")?.toDoubleOrNull()
+                val officeLng = office?.longitude?.replace("−", "-")?.toDoubleOrNull()
+                val officeLatLng = if (officeLat != null && officeLng != null) {
+                    LatLng(officeLat, officeLng)
+                } else {
+                    LatLng(0.0, 0.0)
+                }
+
+                Log.d("LatLong Data", office.toString())
+
                 Box(
                     modifier = Modifier
                         .weight(3f)
                         .fillMaxWidth()
                 ) {
-                    val office = (officeState as? OfficeUiState.Success)?.office?.firstOrNull()
-
-                    val officeLatLng = office?.let {
-                        val safeLat = it.latitude.replace('−', '-').toDoubleOrNull() ?: 0.0
-                        val safeLng = it.longitude.replace('−', '-').toDoubleOrNull() ?: 0.0
-                        LatLng(safeLat, safeLng)
-                    } ?: LatLng(0.0, 0.0)
-
-                    Log.d("LatLong Data", office.toString())
-
                     GoogleMapSection(
                         officeLatLng = officeLatLng,
                         userLatLng = userLatLng,
-                        onLocationUpdated = { newLocation ->
-                            userLatLng = newLocation
-                        }
+                        onLocationUpdated = { newLocation -> userLatLng = newLocation }
                     )
-
                 }
 
-                // Buttons
                 Column(
                     modifier = Modifier
                         .weight(2f)
@@ -215,6 +215,7 @@ fun AttendanceScreen(
                     verticalArrangement = Arrangement.SpaceEvenly,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    // Button: Only enabled if within geofence
                     Button(
                         onClick = {
                             userLatLng?.let {
@@ -229,7 +230,13 @@ fun AttendanceScreen(
                         Text("Mulai Scan QR Code")
                     }
 
-                    TextButton(onClick = { navController.navigate("manual_attendance_form") }) {
+                    // Text-based debug info (optional)
+                    Text("Status: ${if (withinGeofence) "Di dalam area kantor" else "Di luar area"}")
+                    userLatLng?.let {
+                        Text("Lokasi Anda: ${it.latitude}, ${it.longitude}")
+                    }
+
+                    TextButton(onClick = { navController.navigate("manual_form") }) {
                         Text("Rekam data presensi secara manual.")
                     }
                 }
@@ -261,6 +268,7 @@ fun AttendanceScreen(
         )
     }
 }
+
 
 
 fun isGpsEnabled(context: Context): Boolean {
