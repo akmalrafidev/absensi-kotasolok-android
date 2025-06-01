@@ -6,7 +6,6 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Divider
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,7 +47,7 @@ import com.google.android.gms.maps.model.LatLng
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CheckoutScreen(
-    checkoutViewModel: CheckoutViewModel = viewModel(factory = CheckoutViewModelFactory(LocalContext.current)),
+    attendanceUpdateViewModel: AttendanceUpdateViewModel = viewModel(factory = AttendanceUpdateViewModelFactory(LocalContext.current)),
     navController: NavController
 ) {
     val context = LocalContext.current
@@ -57,7 +55,7 @@ fun CheckoutScreen(
         remember { LocationServices.getFusedLocationProviderClient(context) }// State to control the dialog visibility
     var showDialog by remember { mutableStateOf(false) }
 
-    val checkoutState by checkoutViewModel.checkoutState.collectAsState()
+    val checkoutState by attendanceUpdateViewModel.attendanceUpdateViewModelState.collectAsState()
 
     // User location state
     var userLatLng by remember { mutableStateOf<LatLng?>(null) }
@@ -223,7 +221,7 @@ fun CheckoutScreen(
                                 showDialog = false // Dismiss the dialog
 
                                 if (userLatLng != null) {
-                                    checkoutViewModel.submitCheckout(
+                                    attendanceUpdateViewModel.submitCheckout(
                                         userLatLng = userLatLng!!,
                                         exitDescription = exitDescription,
                                         logbookRating = logbookRating,

@@ -24,12 +24,12 @@ data class Office(
     val address: String,
 
     @SerializedName("office_lat")
-    val latitude: String,
+    val latitude: String, // Changed from officeLat
 
     @SerializedName("office_long")
-    val longitude: String,
+    val longitude: String, // Changed from officeLong
 
     @SerializedName("office_geofence_radius")
-    val geofenceRadius: String
+    val geofenceRadius: String // Changed from officeGeofenceRadius
 )
 

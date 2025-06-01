@@ -13,22 +13,13 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -49,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
@@ -72,10 +64,11 @@ import kotlinx.coroutines.delay
 @Composable
 fun QRCodeScannerScreen(
     navController: NavController,
-    qrCodeViewModel: QRCodeViewModel,
+    qrCodeViewModel: QRCodeViewModel, // Assuming QRCodeViewModel is defined elsewhere
     userLatLng: LatLng,
     deviceId: String,
-    onSubmissionSuccess: (String) -> Unit,
+    // Modified: onSubmissionSuccess now takes attendanceId
+    onSubmissionSuccess: (String, String) -> Unit, // Callback for successful submission with attendanceId
     onSubmissionError: (String) -> Unit,
     onScanCancel: () -> Unit
 ) {
@@ -91,6 +84,7 @@ fun QRCodeScannerScreen(
     var showErrorDialog by remember { mutableStateOf(false) }
     var showSuccessDialog by remember { mutableStateOf(false) }
     var dialogMessage by remember { mutableStateOf("") }
+    var scannedAttendanceId by remember { mutableStateOf("") } // Store the attendance ID
 
     // Handle error response
     val onError: (String) -> Unit = { message ->
@@ -99,8 +93,12 @@ fun QRCodeScannerScreen(
     }
 
     // Handle success response
-    val onSuccess: (String) -> Unit = { message ->
+    // Modified: onSuccess now receives the attendanceId
+    val onSuccess: (String, String?) -> Unit = { message, attendanceId ->
         dialogMessage = message
+        if (attendanceId != null) {
+            scannedAttendanceId = attendanceId
+        } // Store the received attendance ID
         showSuccessDialog = true // Show success AlertDialog
     }
 
@@ -124,7 +122,7 @@ fun QRCodeScannerScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(lifecycleObserver) }
     }
 
-// Redirect to home safely
+    // Redirect to home safely (This dialog is for general app lifecycle warnings)
     LaunchedEffect(showDialog) {
         if (showDialog) {
             delay(5000) // Small delay to ensure lifecycle stabilization
@@ -154,7 +152,7 @@ fun QRCodeScannerScreen(
             return@LaunchedEffect
         }
 
-//         Mock Location
+        // Mock Location Check
         fusedLocationProviderClient.lastLocation.addOnSuccessListener { location ->
             if (location != null && location.isMockLocation()) {
                 shouldNavigateHome = true
@@ -187,7 +185,7 @@ fun QRCodeScannerScreen(
         ) {
             Text(
                 text = "Camera permission is required to scan QR codes.",
-                color = Color.Red,
+                color = Color.Red.toArgb().let { androidx.compose.ui.graphics.Color(it) }, // Convert to Compose Color
                 style = MaterialTheme.typography.bodyLarge
             )
         }
@@ -220,15 +218,14 @@ fun QRCodeScannerScreen(
                                     onQrCodeScanned = { qrCode ->
                                         Log.d("QRCodeScannerScreen", "QR Code Scanned: $qrCode")
 
+                                        // Call ViewModel to submit attendance
                                         qrCodeViewModel.submitAttendance(
                                             qrCode = qrCode,
                                             userLatLng = userLatLng,
                                             deviceId = deviceId,
-                                            onSuccess = onSuccess,
+                                            onSuccess = onSuccess, // Pass the modified onSuccess
                                             onError = onError
                                         )
-
-
                                     },
                                     isProcessed = isProcessed // Prevent multiple scans
                                 )
@@ -286,7 +283,7 @@ fun QRCodeScannerScreen(
         }
     }
 
-    // Show warning dialog
+    // Show warning dialog for mock location/app lifecycle
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
@@ -305,33 +302,38 @@ fun QRCodeScannerScreen(
         )
     }
 
+    // Error Dialog
     if (showErrorDialog) {
         AlertDialog(
             onDismissRequest = { showErrorDialog = false },
             title = { Text("Peringatan") },
             text = { Text(dialogMessage) },
             confirmButton = {
-                TextButton(onClick = { showErrorDialog = false
+                TextButton(onClick = {
+                    showErrorDialog = false
                     navController.navigate("home") {
                         popUpTo(navController.graph.startDestinationId) { inclusive = true }
-                    }}) {
+                    }
+                }) {
                     Text("Tutup")
                 }
             }
         )
     }
 
-    // Success Dialog (Navigates to Home when dismissed)
+    // Success Dialog (Navigates to AttendanceMonitoringScreen when dismissed)
     if (showSuccessDialog) {
         AlertDialog(
             onDismissRequest = { showSuccessDialog = false },
-            title = { Text("Presensi Berhasil") },
+            title = { Text("Presensi Berhasil!") },
             text = { Text(dialogMessage) },
             confirmButton = {
                 TextButton(onClick = {
                     showSuccessDialog = false
-                    navController.navigate("home") {
-                        popUpTo(0) { inclusive = true } // Clears all stack routes and navigates to home
+                    // Navigate to AttendanceMonitoringScreen with the attendanceId
+                    navController.navigate("attendance_monitor/${scannedAttendanceId}") {
+                        // Clear the back stack up to the start destination to prevent going back to QR scanner
+                        popUpTo(navController.graph.startDestinationId) { inclusive = true }
                     }
                 }) {
                     Text("OK")
@@ -387,5 +389,4 @@ fun processImageProxy(
         imageProxy.close() // Close the proxy even if the image is null
     }
 }
-
 

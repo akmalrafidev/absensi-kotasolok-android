@@ -1,5 +1,6 @@
 package com.arafinsandbox.e_presensikotasolok.data.model
 
+import com.arafinsandbox.e_presensikotasolok.ui.attendance.qrscan_functionality.AttendanceData
 import com.google.gson.annotations.SerializedName
 
 data class AttendanceRequest(
@@ -11,6 +12,7 @@ data class AttendanceRequest(
 )
 
 data class AttendanceResponse(
-    val status: String,
-    val message: String
+    val status: Int, // Status code from JSON
+    val message: String,
+    val data: AttendanceData? // Now includes the nested data object
 )

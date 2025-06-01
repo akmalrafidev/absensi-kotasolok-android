@@ -30,12 +30,15 @@ import com.google.android.gms.maps.model.MarkerOptions
 fun GoogleMapSection(
     officeLatLng: LatLng,
     userLatLng: LatLng?,
+    geofenceRadius: Double? = 25.0, // Now takes radius as a parameter
     onLocationUpdated: (LatLng) -> Unit // Callback for external updates
 ) {
     val context = LocalContext.current
     val mapView = remember { MapView(context) } // Persist MapView across recompositions
     var googleMapInstance: GoogleMap? by remember { mutableStateOf(null) }
     var userMarker: Marker? by remember { mutableStateOf(null) }
+    var geofenceCircle: com.google.android.gms.maps.model.Circle? by remember { mutableStateOf(null) }
+
 
     AndroidView(
         factory = { mapView },
@@ -47,7 +50,6 @@ fun GoogleMapSection(
                 googleMapInstance = googleMap
                 googleMap.uiSettings.isZoomControlsEnabled = true
 
-                // Check permissions before enabling location
                 if (ActivityCompat.checkSelfPermission(
                         context,
                         Manifest.permission.ACCESS_FINE_LOCATION
@@ -63,7 +65,7 @@ fun GoogleMapSection(
 
                 googleMap.isMyLocationEnabled = true
 
-                // Add a marker for the office location
+                // Add or update a marker for the office location
                 googleMap.addMarker(
                     MarkerOptions()
                         .position(officeLatLng)
@@ -71,11 +73,12 @@ fun GoogleMapSection(
                         .snippet("Attendance Geofence Center")
                 )
 
-                // Add geofence circle
-                googleMap.addCircle(
+                // Add or update geofence circle
+                geofenceCircle?.remove() // Remove previous circle if exists
+                geofenceCircle = googleMap.addCircle(
                     CircleOptions()
                         .center(officeLatLng)
-                        .radius(25.0) // 15 meters
+                        .radius(geofenceRadius!!) // Use dynamic radius
                         .strokeColor(Color.BLUE)
                         .fillColor(0x30415F91) // Semi-transparent blue
                         .strokeWidth(2f)
@@ -87,7 +90,7 @@ fun GoogleMapSection(
         }
     )
 
-    // 🔵 Fetch and Update User Location on Screen Load
+    // Fetch and Update User Location on Screen Load
     LaunchedEffect(Unit) {
         val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
         if (ActivityCompat.checkSelfPermission(
@@ -98,7 +101,7 @@ fun GoogleMapSection(
             fusedLocationClient.lastLocation.addOnSuccessListener { location ->
                 if (location != null) {
                     val userLatLng = LatLng(location.latitude, location.longitude)
-                    onLocationUpdated(userLatLng) // Send the location to AttendanceScreen
+                    onLocationUpdated(userLatLng) // Send the location to AttendanceMonitoringScreen
                 }
             }.addOnFailureListener {
                 Log.e("GoogleMapSection", "Failed to fetch initial location: ${it.message}")
@@ -106,21 +109,21 @@ fun GoogleMapSection(
         }
     }
 
-    // 🔵 Observe user location updates and update marker dynamically
+    // Observe user location updates and update marker dynamically
     LaunchedEffect(userLatLng) {
         userLatLng?.let { location ->
             googleMapInstance?.let { googleMap ->
-                // Remove previous marker before adding a new one
-                userMarker?.remove()
+                userMarker?.remove() // Remove previous marker before adding a new one
                 userMarker = googleMap.addMarker(
                     MarkerOptions()
                         .position(location)
                         .title("Your Location")
                         .snippet("Current Position")
-                        .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_BLUE)) // 🔵 Blue Pinpoint
+                        .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_BLUE)) // Blue Pinpoint
                 )
-
-                // Move the camera to user's location on first update
+                // Animate camera to user's location, but only if it's a significant change or initially
+                // To avoid constant camera movement, you might add a check here.
+                // For now, it will move on every update.
                 googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(location, 17f))
             }
         }
