@@ -4,7 +4,8 @@ import com.google.gson.annotations.SerializedName
 
 data class UpdateAttendanceStatusRequest(
     @SerializedName("attendance_id") val attendanceId: String, // Assuming you'll get this from initial QR scan
-    @SerializedName("status") val status: String
+    @SerializedName("status") val status: String,
+    @SerializedName("description") val description: String? = "Tidak ada deskripsi tertera"
 )
 
 // Response for updating attendance status

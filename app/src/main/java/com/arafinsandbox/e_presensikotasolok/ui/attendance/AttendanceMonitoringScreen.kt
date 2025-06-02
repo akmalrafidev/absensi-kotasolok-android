@@ -44,6 +44,8 @@ fun AttendanceMonitoringScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val fusedLocationProviderClient = remember { LocationServices.getFusedLocationProviderClient(context) }
 
+    val attendanceUpdateState by attendanceUpdateViewModel.attendanceUpdateViewModelState.collectAsState()
+
     val officeState by officeViewModel.officeState.collectAsState()
 
     // State variables for location and geofence monitoring
@@ -64,7 +66,7 @@ fun AttendanceMonitoringScreen(
     var attendanceUpdateSent by remember { mutableStateOf(false) } // To prevent multiple API calls (e.g., On Hold)
 
     // Constants for duration
-    val REQUIRED_INITIAL_DURATION_SECONDS = 1800L // For testing, changed from 30 minutes
+    val REQUIRED_INITIAL_DURATION_SECONDS = 5L // 1800L // For testing, changed from 30 minutes
     val GRACE_PERIOD_SECONDS = 10L
 
     val isLoading = officeState is OfficeUiState.Loading
@@ -208,8 +210,11 @@ fun AttendanceMonitoringScreen(
                 )
                 // Navigate back to home after a short delay
                 delay(3000L) // Give time for user to read message
+//                navController.navigate("home") {
+//                    popUpTo(navController.graph.startDestinationId) { inclusive = true }
+//                }
                 navController.navigate("home") {
-                    popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                    popUpTo(0) { inclusive = true } // Clears all stack routes and navigates to home
                 }
             }
         }
@@ -336,7 +341,7 @@ fun AttendanceMonitoringScreen(
                                             popUpTo(0) { inclusive = true } // Clears all stack routes and navigates to home
                                         }
                                     },
-                                    enabled = onTimeStatusSent,
+                                    enabled = attendanceUpdateState is CheckoutState.Success || attendanceUpdateState is CheckoutState.Error,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text("Kembali ke home")

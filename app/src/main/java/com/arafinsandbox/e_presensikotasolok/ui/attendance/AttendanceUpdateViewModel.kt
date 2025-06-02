@@ -93,7 +93,7 @@ class AttendanceUpdateViewModel(private val context: Context) : ViewModel() {
                 val request = UpdateAttendanceStatusRequest(
                     attendanceId = attendanceId,
                     status = status,
-//                    description = description
+                    description = if (description != null) description else "Tidak ada deskripsi tertera"
                 )
 
                 // TODO: Ensure your Retrofit ApiService has a method like this:
