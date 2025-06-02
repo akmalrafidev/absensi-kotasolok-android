@@ -3,7 +3,12 @@ package com.arafinsandbox.e_presensikotasolok.ui.attendance
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
@@ -19,8 +24,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.arafinsandbox.e_presensikotasolok.R
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.maps_functionality.FusedLocationHelper
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.maps_functionality.GoogleMapSection
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.maps_functionality.isGpsEnabled
@@ -44,9 +53,9 @@ fun AttendanceMonitoringScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val fusedLocationProviderClient = remember { LocationServices.getFusedLocationProviderClient(context) }
 
+    val officeState by officeViewModel.officeState.collectAsState()
     val attendanceUpdateState by attendanceUpdateViewModel.attendanceUpdateViewModelState.collectAsState()
 
-    val officeState by officeViewModel.officeState.collectAsState()
 
     // State variables for location and geofence monitoring
     var userLatLng by remember { mutableStateOf<LatLng?>(null) }
@@ -54,16 +63,26 @@ fun AttendanceMonitoringScreen(
 
     // State variables for duration tracking
     var timeInGeofenceSeconds by remember { mutableStateOf(0L) }
-    var isInitialDurationMet by remember { mutableStateOf(false) } // True after 30 seconds in geofence
-    var onTimeStatusSent by remember { mutableStateOf(false) } // To ensure "On Time" status is sent only once
+    var isInitialDurationMet by remember { mutableStateOf(false) }
+    var onTimeStatusSent by remember { mutableStateOf(false) }
 
     var timeOutsideGeofenceSeconds by remember { mutableStateOf(0L) }
-    var isGracePeriodActive by remember { mutableStateOf(false) } // True during the 10-second grace period
-    var lastExitTimeMillis by remember { mutableStateOf(0L) } // Timestamp of when user last exited
+    var isGracePeriodActive by remember { mutableStateOf(false) }
+    var lastExitTimeMillis by remember { mutableStateOf(0L) }
 
     // State for UI messages and attendance status
     var monitoringStatusMessage by remember { mutableStateOf("Memulai pemantauan lokasi...") }
-    var attendanceUpdateSent by remember { mutableStateOf(false) } // To prevent multiple API calls (e.g., On Hold)
+    var attendanceUpdateSent by remember { mutableStateOf(false) }
+
+    // States for displaying feedback on attendance status updates
+    var updateStatusFeedbackMessage by remember { mutableStateOf("") }
+    var updateStatusFeedbackColor by remember { mutableStateOf(Color.Unspecified) }
+
+    // Capture MaterialTheme colors in the Composable scope
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val errorColor = MaterialTheme.colorScheme.error
+    val onSurfaceColor = MaterialTheme.colorScheme.onSurface
+
 
     // Constants for duration
     val REQUIRED_INITIAL_DURATION_SECONDS = 5L // 1800L // For testing, changed from 30 minutes
@@ -71,6 +90,50 @@ fun AttendanceMonitoringScreen(
 
     val isLoading = officeState is OfficeUiState.Loading
     val fusedLocationHelper = remember { FusedLocationHelper(context) }
+
+    // --- Notification Channel Setup ---
+    val CHANNEL_ID = "attendance_monitoring_channel"
+    val NOTIFICATION_ID_SUCCESS = 1
+    val NOTIFICATION_ID_FAILURE = 2
+
+    // Request POST_NOTIFICATIONS permission for Android 13+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (!isGranted) {
+            Toast.makeText(context, "Notification permission denied. Cannot show alerts.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        createNotificationChannel(context, CHANNEL_ID)
+    }
+
+    // Function to show a notification
+    val showNotification: (String, String, Int) -> Unit = showNotification@{ title, content, id ->
+        if (ActivityCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        ) {
+            // Permission not granted, do not show notification (handled by launcher above)
+            Log.w("Notification", "Notification permission not granted, cannot show notification.")
+            return@showNotification
+        }
+
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.logo_eattend_round) // Replace with your notification icon
+            .setContentTitle(title)
+            .setContentText(content)
+            .setPriority(NotificationCompat.PRIORITY_HIGH) // High priority for important alerts
+            .setAutoCancel(true) // Dismiss notification when tapped
+
+        NotificationManagerCompat.from(context).notify(id, builder.build())
+    }
+
 
     // Request location permissions
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -83,7 +146,6 @@ fun AttendanceMonitoringScreen(
             Log.d("AttendanceMonitoring", "Location permission granted")
         } else {
             Toast.makeText(context, "Location permission is required!", Toast.LENGTH_SHORT).show()
-            // Potentially navigate back or show a persistent warning
         }
     }
 
@@ -122,7 +184,7 @@ fun AttendanceMonitoringScreen(
                     val office = (officeState as? OfficeUiState.Success)?.office?.firstOrNull()
                     val officeLat = office?.latitude?.replace("−", "-")?.toDoubleOrNull()
                     val officeLng = office?.longitude?.replace("−", "-")?.toDoubleOrNull()
-                    val geofenceRadius = office?.geofenceRadius?.toDoubleOrNull() ?: 25.0 // Default to 25m
+                    val geofenceRadius = office?.geofenceRadius?.toDoubleOrNull() ?: 25.0
 
                     if (officeLat != null && officeLng != null && location != null) {
                         val officeLatLng = LatLng(officeLat, officeLng)
@@ -130,7 +192,7 @@ fun AttendanceMonitoringScreen(
                         withinGeofence = distance <= geofenceRadius
                         Log.d("GeoMonitor", "Distance: $distance, Within: $withinGeofence")
                     } else {
-                        withinGeofence = false // Cannot determine if office data or location is missing
+                        withinGeofence = false
                     }
                 },
                 onError = { error -> Log.e("AttendanceMonitoring", "Location error: $error") }
@@ -140,22 +202,15 @@ fun AttendanceMonitoringScreen(
 
     // Core monitoring logic: duration tracking and status updates
     LaunchedEffect(withinGeofence) {
-        // This LaunchedEffect will re-run whenever `withinGeofence` changes.
-        // We use a separate LaunchedEffect for the timer to avoid re-starting the timer on every location update.
-
-        // If user is inside geofence
         if (withinGeofence) {
-            // Reset outside timer and grace period
             timeOutsideGeofenceSeconds = 0L
             isGracePeriodActive = false
 
-            // Update status message if previously outside
             if (monitoringStatusMessage.contains("Di luar area") && !attendanceUpdateSent) {
                 monitoringStatusMessage = "Kembali di dalam area kantor."
             }
-
-        } else { // If user is outside geofence
-            if (lastExitTimeMillis == 0L) { // First time exiting
+        } else {
+            if (lastExitTimeMillis == 0L) {
                 lastExitTimeMillis = System.currentTimeMillis()
                 monitoringStatusMessage = "Anda keluar dari area kantor. Mohon segera kembali."
                 isGracePeriodActive = true
@@ -167,7 +222,7 @@ fun AttendanceMonitoringScreen(
     LaunchedEffect(isInitialDurationMet, withinGeofence) {
         if (!isInitialDurationMet && withinGeofence) {
             while (timeInGeofenceSeconds < REQUIRED_INITIAL_DURATION_SECONDS && withinGeofence) {
-                delay(1000L) // Wait for 1 second
+                delay(1000L)
                 timeInGeofenceSeconds++
                 val remainingSeconds = REQUIRED_INITIAL_DURATION_SECONDS - timeInGeofenceSeconds
                 val minutes = remainingSeconds / 60
@@ -177,9 +232,8 @@ fun AttendanceMonitoringScreen(
             if (timeInGeofenceSeconds >= REQUIRED_INITIAL_DURATION_SECONDS && !onTimeStatusSent) {
                 isInitialDurationMet = true
                 monitoringStatusMessage = "Durasi wajib di area terpenuhi. Status presensi diperbarui menjadi On Time."
-                onTimeStatusSent = true // Mark as sent
+                onTimeStatusSent = true
 
-                // Call API to update attendance status to "On Time"
                 attendanceUpdateViewModel.updateAttendanceStatus(
                     attendanceId = attendanceId,
                     status = "On Time",
@@ -198,24 +252,14 @@ fun AttendanceMonitoringScreen(
                 monitoringStatusMessage = "Anda keluar dari area kantor! Kembali dalam ${GRACE_PERIOD_SECONDS - timeOutsideGeofenceSeconds} detik."
             }
             if (timeOutsideGeofenceSeconds >= GRACE_PERIOD_SECONDS && !withinGeofence && !attendanceUpdateSent) {
-                // Grace period expired, user is still outside
                 monitoringStatusMessage = "Keluar area terlalu lama. Status presensi diperbarui menjadi On Hold."
-                attendanceUpdateSent = true // Prevent multiple updates
+                attendanceUpdateSent = true
 
-                // Call API to update attendance status using AttendanceUpdateViewModel
-                attendanceUpdateViewModel.updateAttendanceStatus( // Changed from officeViewModel to attendanceUpdateViewModel
+                attendanceUpdateViewModel.updateAttendanceStatus(
                     attendanceId = attendanceId,
                     status = "On Hold",
                     description = "Pegawai ke luar area lokasi kantor"
                 )
-                // Navigate back to home after a short delay
-                delay(3000L) // Give time for user to read message
-//                navController.navigate("home") {
-//                    popUpTo(navController.graph.startDestinationId) { inclusive = true }
-//                }
-                navController.navigate("home") {
-                    popUpTo(0) { inclusive = true } // Clears all stack routes and navigates to home
-                }
             }
         }
     }
@@ -224,6 +268,36 @@ fun AttendanceMonitoringScreen(
     LaunchedEffect(withinGeofence) {
         if (withinGeofence) {
             lastExitTimeMillis = 0L
+        }
+    }
+
+    // Observe attendanceUpdateState for feedback messages AND button enablement
+    LaunchedEffect(attendanceUpdateState) {
+        when (attendanceUpdateState) {
+            is CheckoutState.Loading -> {
+                updateStatusFeedbackMessage = "Memperbarui status presensi..."
+                updateStatusFeedbackColor = onSurfaceColor // Use captured color
+            }
+            is CheckoutState.Success -> {
+                val message = (attendanceUpdateState as CheckoutState.Success).message
+                updateStatusFeedbackMessage = "Status presensi berhasil diperbarui: $message"
+                updateStatusFeedbackColor = primaryColor // Use captured color
+                showNotification("Data presensi telah diperbaharui", message, NOTIFICATION_ID_SUCCESS)
+                delay(3000)
+                updateStatusFeedbackMessage = ""
+            }
+            is CheckoutState.Error -> {
+                val error = (attendanceUpdateState as CheckoutState.Error).error
+                updateStatusFeedbackMessage = "Gagal memperbarui status presensi: $error"
+                updateStatusFeedbackColor = errorColor // Use captured color
+                showNotification("Presensi Gagal!", error, NOTIFICATION_ID_FAILURE)
+                delay(5000)
+                updateStatusFeedbackMessage = ""
+            }
+            else -> { // Idle state
+                updateStatusFeedbackMessage = ""
+                updateStatusFeedbackColor = Color.Unspecified
+            }
         }
     }
 
@@ -290,18 +364,27 @@ fun AttendanceMonitoringScreen(
                                 text = monitoringStatusMessage,
                                 style = MaterialTheme.typography.bodyLarge.copy(
                                     color = when {
-                                        attendanceUpdateSent -> MaterialTheme.colorScheme.error
+                                        attendanceUpdateSent -> Color.Red // For "On Hold" due to extended exit
                                         isGracePeriodActive -> Color.Red
                                         !withinGeofence && !isGracePeriodActive -> Color.Red
-                                        onTimeStatusSent -> MaterialTheme.colorScheme.primary // "On Time" status
-                                        isInitialDurationMet -> MaterialTheme.colorScheme.primary
-                                        else -> MaterialTheme.colorScheme.onSurface
+                                        onTimeStatusSent -> primaryColor // "On Time" status confirmed
+                                        isInitialDurationMet -> primaryColor // Initial duration met, but status might still be pending
+                                        else -> onSurfaceColor
                                     },
                                     fontSize = 18.sp
                                 ),
                                 modifier = Modifier.padding(bottom = 8.dp),
                                 softWrap = true
                             )
+
+                            // Display feedback for attendance status updates
+                            if (updateStatusFeedbackMessage.isNotEmpty()) {
+                                Text(
+                                    text = updateStatusFeedbackMessage,
+                                    style = MaterialTheme.typography.bodySmall.copy(color = updateStatusFeedbackColor),
+                                    modifier = Modifier.padding(bottom = 4.dp)
+                                )
+                            }
 
                             Spacer(modifier = Modifier.height(8.dp))
 
@@ -335,22 +418,36 @@ fun AttendanceMonitoringScreen(
                                     style = MaterialTheme.typography.bodySmall.copy(color = Color.Red))
                             }
 
-                                Button(
-                                    onClick = {
-                                        navController.navigate("home") {
-                                            popUpTo(0) { inclusive = true } // Clears all stack routes and navigates to home
-                                        }
-                                    },
-                                    enabled = attendanceUpdateState is CheckoutState.Success || attendanceUpdateState is CheckoutState.Error,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text("Kembali ke home")
-                                }
+                            Button(
+                                onClick = {
+                                    navController.navigate("home") {
+                                        popUpTo(navController.graph.startDestinationId) { inclusive = true } // Clears all stack routes and navigates to home
+                                    }
+                                },
+                                // Enable button if the attendance update API call has completed (either success or error)
+                                enabled = attendanceUpdateState is CheckoutState.Success || attendanceUpdateState is CheckoutState.Error,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Kembali ke home")
                             }
                         }
-
+                    }
                 }
             }
         }
+    }
+}
+
+fun createNotificationChannel(context: Context, channelId: String) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val name = "Attendance Monitoring"
+        val descriptionText = "Notifications for attendance status updates"
+        val importance = NotificationManager.IMPORTANCE_HIGH
+        val channel = NotificationChannel(channelId, name, importance).apply {
+            description = descriptionText
+        }
+        val notificationManager: NotificationManager =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.createNotificationChannel(channel)
     }
 }

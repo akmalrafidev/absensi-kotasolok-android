@@ -10,6 +10,8 @@ object RetrofitInstance {
     private const val API_DEV_REAL_DEVICE_BASE_URL = "http://10.44.10.113:8000/api/" // real device - ipv4
 //    private const val API_DEV_REAL_DEVICE_BASE_URL = "https://wheat-crocodile-697838.hostingersite.com/api/" // real api
 
+
+
     private val client: OkHttpClient by lazy {
         val logging = HttpLoggingInterceptor().apply {
             level = HttpLoggingInterceptor.Level.BODY
