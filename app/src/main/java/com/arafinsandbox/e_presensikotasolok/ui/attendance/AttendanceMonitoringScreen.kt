@@ -85,7 +85,7 @@ fun AttendanceMonitoringScreen(
 
 
     // Constants for duration
-    val REQUIRED_INITIAL_DURATION_SECONDS = 5L // 1800L // For testing, changed from 30 minutes
+    val REQUIRED_INITIAL_DURATION_SECONDS = 10L // 1800L // For testing, changed from 30 minutes
     val GRACE_PERIOD_SECONDS = 10L
 
     val isLoading = officeState is OfficeUiState.Loading
@@ -231,7 +231,7 @@ fun AttendanceMonitoringScreen(
             }
             if (timeInGeofenceSeconds >= REQUIRED_INITIAL_DURATION_SECONDS && !onTimeStatusSent) {
                 isInitialDurationMet = true
-                monitoringStatusMessage = "Durasi wajib di area terpenuhi. Status presensi diperbarui menjadi On Time."
+                monitoringStatusMessage = "Durasi wajib di area terpenuhi. Status presensi telah diperbarui!"
                 onTimeStatusSent = true
 
                 attendanceUpdateViewModel.updateAttendanceStatus(
@@ -252,13 +252,13 @@ fun AttendanceMonitoringScreen(
                 monitoringStatusMessage = "Anda keluar dari area kantor! Kembali dalam ${GRACE_PERIOD_SECONDS - timeOutsideGeofenceSeconds} detik."
             }
             if (timeOutsideGeofenceSeconds >= GRACE_PERIOD_SECONDS && !withinGeofence && !attendanceUpdateSent) {
-                monitoringStatusMessage = "Keluar area terlalu lama. Status presensi diperbarui menjadi On Hold."
+                monitoringStatusMessage = "Keluar area terlalu lama. Status presensi Anda akan ditinjau kembali."
                 attendanceUpdateSent = true
 
                 attendanceUpdateViewModel.updateAttendanceStatus(
                     attendanceId = attendanceId,
                     status = "On Hold",
-                    description = "Pegawai ke luar area lokasi kantor"
+                    description = "Pegawai ke luar area lokasi kantor selama monitoring lokasi"
                 )
             }
         }
@@ -428,7 +428,7 @@ fun AttendanceMonitoringScreen(
                                 enabled = attendanceUpdateState is CheckoutState.Success || attendanceUpdateState is CheckoutState.Error,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Kembali ke home")
+                                Text("Kembali ke Halaman Utama")
                             }
                         }
                     }
