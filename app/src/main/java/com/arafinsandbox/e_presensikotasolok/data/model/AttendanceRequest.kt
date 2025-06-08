@@ -12,7 +12,7 @@ data class AttendanceRequest(
 )
 
 data class AttendanceResponse(
-    val status: Int, // Status code from JSON
+    val status: String, // Status code from JSON - awal Int
     val message: String,
     val data: AttendanceData? // Now includes the nested data object
 )
