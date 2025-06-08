@@ -10,9 +10,13 @@
 
     <!-- Include only if your app benefits from precise location access. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <uses-permission android:name="android.permission.CAMERA" />
 
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -25,6 +29,18 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EPresensiKotaSolok"
         tools:targetApi="31">
+
+        <service
+            android:name="com.arafinsandbox.e_presensikotasolok.services.LocationService"
+            android:foregroundServiceType="location" />
+        <receiver
+            android:name="com.arafinsandbox.e_presensikotasolok.receivers.GeofenceBroadcastReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.arafinsandbox.e_presensikotasolok.GEOFENCE_TRANSITION" />
+            </intent-filter>
+        </receiver>
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -44,7 +60,7 @@
 
     <queries>
         <package android:name="com.lexa.fakegps" />
-        <package android:name="com.blogspot.newapphorizons.fakegps" />
+<!--        <package android:name="com.blogspot.newapphorizons.fakegps" />-->
         <package android:name="com.fakegps.mock" />
         <package android:name="com.gpsjoystick" />
         <package android:name="com.locationchanger.fakegps" />

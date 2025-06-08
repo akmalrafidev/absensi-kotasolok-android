@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ExitToApp
@@ -47,11 +48,15 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.arafinsandbox.e_presensikotasolok.services.LocationService
 import com.example.compose.primaryLight
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.Date
 import java.util.Locale
 
@@ -61,7 +66,8 @@ fun HomeScreen(
     homeViewModel: HomeViewModel = viewModel(factory = HomeViewModelFactory(LocalContext.current)),
     navController: NavController,
     onPermissionsDenied: () -> Unit,
-    onPermissionsGranted: () -> Unit
+    onPermissionsGranted: () -> Unit,
+    nextGeofenceCompletionTime: String? = null
 ) {
     val homeState by homeViewModel.homeState.collectAsState()
     val context = LocalContext.current
@@ -295,6 +301,43 @@ fun HomeScreen(
                                         style = MaterialTheme.typography.bodyLarge,
                                         color = Color.White
                                     )
+                                }
+                            }
+                            // Only show if attendanceEntryTime exists and attendanceExitTime is null
+                            if (attendanceData?.attendanceEntryTime != null && attendanceData.attendanceExitTime == null) {
+                                val entryTime = try {
+                                    LocalTime.parse(attendanceData.attendanceEntryTime, DateTimeFormatter.ofPattern("HH:mm"))
+                                } catch (e: Exception) {
+                                    Log.e("HomeScreen", "Error parsing attendanceEntryTime: ${e.message}")
+                                    null
+                                }
+
+                                if (entryTime != null) {
+                                    // Calculate the completion time (entry time + 1 hour)
+                                    val completionTime = entryTime.plus(LocationService.REQUIRED_STAY_DURATION_SECONDS, ChronoUnit.SECONDS)
+                                    val formattedCompletionTime = completionTime.format(
+                                        DateTimeFormatter.ofPattern("HH:mm"))
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.Center,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = "Mohon tetap di area kantor sampai: ",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = Color.White,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Text(
+                                            text = formattedCompletionTime,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = Color.White,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
                                 }
                             }
                         }

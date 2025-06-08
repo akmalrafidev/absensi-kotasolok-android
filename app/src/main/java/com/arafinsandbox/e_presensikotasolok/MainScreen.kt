@@ -16,6 +16,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceHistoryScreen
+import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceMonitoringScreen
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.AttendanceViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.CheckoutScreen
@@ -114,20 +115,22 @@ fun MainScreen() {
 
             composable("attendance_feature") {
                 AttendanceScreen(
-                    officeLatLng = LatLng(
-                        -0.7990286,
-                        100.6524585,
-                    ), // Example office location
-                    onLocationAcquired = { userLatLng ->
-                        Log.d("MainScreen", "User's location: $userLatLng")
-                        // Handle acquired location here if needed
-                    },
-                    onNavigateToQrScan = {
-                        nestedNavController.navigate("qr_scan")
-                    },
-                    onNavigateToForm = {
-                        nestedNavController.navigate("manual_form")
-                    },
+//                    officeLatLng = LatLng(
+//                        -0.7990286,
+//                        100.6524585,
+//                    ), // Example office location
+//
+//                    onLocationAcquired = { userLatLng ->
+//                        Log.d("MainScreen", "User's location: $userLatLng")
+//                        // Handle acquired location here if needed
+//                    },
+//                    onNavigateToQrScan = {
+//                        // Make sure the lat/lng are passed in the route parameters
+//                        nestedNavController.navigate("qr_scan/${userLat?.latitude}/${userLatLng?.longitude}")
+//                    },
+//                    onNavigateToForm = {
+//                        nestedNavController.navigate("manual_form")
+//                    },
                     navController = nestedNavController
 //                    onPermissionsDenied = {
 //                        // Handle denied permissions
@@ -152,7 +155,7 @@ fun MainScreen() {
 
             composable("qr_scan/{userLat}/{userLong}") { backStackEntry ->
                 val context = LocalContext.current
-                val deviceId = getDeviceId(context)
+                val deviceId = getDeviceId(context) // Assuming getDeviceId is defined elsewhere
 
                 val userLat =
                     backStackEntry.arguments?.getString("userLat")?.toDoubleOrNull()
@@ -163,17 +166,22 @@ fun MainScreen() {
                 if (userLat != null && userLong != null) {
                     QRCodeScannerScreen(
                         navController = nestedNavController,
-                        qrCodeViewModel = qrCodeViewModel,
+                        qrCodeViewModel = qrCodeViewModel, // Assuming qrCodeViewModel is available
                         userLatLng = LatLng(userLat, userLong), // Pass user location
                         deviceId = deviceId,
-                        onSubmissionSuccess = { message ->
-                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                            nestedNavController.popBackStack() // Navigate back
+                        // CORRECTED: onSubmissionSuccess now accepts message and attendanceId
+                        onSubmissionSuccess = { message, attendanceId ->
+                            // The QRCodeScannerScreen itself will show "Presensi Berhasil!" dialog
+                            // and then trigger navigation. So, we just need to handle the navigation here.
+                            // Toast.makeText(context, message, Toast.LENGTH_SHORT).show() // Removed this as dialog handles it
+                            nestedNavController.navigate("attendance_monitor/${attendanceId}") {
+                                // Pop up to the start destination to clear the QR scanner from back stack
+                                popUpTo(nestedNavController.graph.startDestinationId) { inclusive = true }
+                            }
                         },
                         onSubmissionError = { error ->
                             Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
-                            nestedNavController.popBackStack() // ✅ Navigate back on failure
-
+                            nestedNavController.popBackStack() // Navigate back on failure
                         },
                         onScanCancel = {
                             nestedNavController.popBackStack()
@@ -183,6 +191,11 @@ fun MainScreen() {
                     Toast.makeText(context, "Invalid location data.", Toast.LENGTH_SHORT).show()
                     nestedNavController.popBackStack()
                 }
+            }
+
+            composable("attendance_monitor/{attendanceId}") { backStackEntry ->
+                val attendanceId = backStackEntry.arguments?.getString("attendanceId") ?: ""
+                AttendanceMonitoringScreen(navController = nestedNavController, attendanceId = attendanceId)
             }
 
             composable("manual_form") {

@@ -199,7 +199,6 @@ fun LeaveSubmissionFormScreen(
     }
 }
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DropdownLeaveTypeField(

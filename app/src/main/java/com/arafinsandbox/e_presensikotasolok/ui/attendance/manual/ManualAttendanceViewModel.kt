@@ -9,7 +9,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.arafinsandbox.e_presensikotasolok.data.api.RetrofitInstance
-import com.arafinsandbox.e_presensikotasolok.ui.attendance.CheckoutViewModel
 import com.arafinsandbox.e_presensikotasolok.utils.SharedPreferencesHelper
 import com.google.android.gms.maps.model.LatLng
 import kotlinx.coroutines.flow.MutableStateFlow
