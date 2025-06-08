@@ -98,7 +98,7 @@ class ManualAttendanceViewModel(private val context: Context) : ViewModel() {
                     file = file
                 )
 
-                Log.d("RESPONSE MANUAL", response.toString())
+//                Log.d("RESPONSE MANUAL", response.toString())
 
                 if (response.isSuccessful && response.body() != null) {
                     val message = response.body()?.message ?: "Submission successful!"
