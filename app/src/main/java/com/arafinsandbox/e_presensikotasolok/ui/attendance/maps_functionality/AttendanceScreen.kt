@@ -117,11 +117,11 @@ fun AttendanceScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
-        if (isFakeGPSAppInstalled(context)) {
-            showFakeGPSWarning = true
-        }
-    }
+//    LaunchedEffect(Unit) {
+//        if (isFakeGPSAppInstalled(context)) {
+//            showFakeGPSWarning = true
+//        }
+//    }
 
     // Start location updates when office data is ready
     LaunchedEffect(officeState) {
@@ -171,9 +171,9 @@ fun AttendanceScreen(
         }
     }
 
-    if (showFakeGPSWarning) {
-        FakeGPSWarningDialog(context)
-    }
+//    if (showFakeGPSWarning) {
+//        FakeGPSWarningDialog(context)
+//    }
 
     Scaffold(topBar = { TopAppBar(title = { Text("Presensi") }) }) { paddingValues ->
         Column(

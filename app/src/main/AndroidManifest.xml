@@ -57,7 +57,6 @@
             android:value="AIzaSyCJm8WZ8PdG2hsNJ9jEenAXFSflVkUYPtc" />
     </application>
 
-
     <queries>
         <package android:name="com.lexa.fakegps" />
 <!--        <package android:name="com.blogspot.newapphorizons.fakegps" />-->
@@ -92,6 +91,30 @@
         <package android:name=
             "com.mobile.fakelocation" />
         <package android:name="fake.gps.location.emulator" />
+        <package android:name="com.peoplenapp.fakegps" />
+        <package android:name="com.xdoapp.fakegps" />
+        <package android:name="com.location.changer" />
+        <package android:name="com.eandroid.fakegps" />
+        <package android:name="com.gta.fakegps" />
+        <package android:name="com.incorporateapps.fakegps.mocklocation" />
+        <package android:name="com.apps.fakegps.location" />
+        <package android:name="com.byteRev.fakegps" /> <!-- This one was commented, adding it back -->
+        <package android:name="com.byteRev.locationchanger" />
+        <package android:name="com.fakegps.free.mock" />
+        <package android:name="com.pokemongo.fakegps" />
+        <package android:name="com.appninjas.joystick" /> <!-- Variant of GPS Joystick -->
+        <package android:name="com.just4funtools.fakegpslocationprofessional" />
+        <package android:name="com.privgps" />
+        <package android:name="com.locha.locachange" /> <!-- A newer one mentioned in search results -->
+        <package android:name="com.imyfone.anyto" /> <!-- Often PC-based, but might have companion app -->
+        <package android:name="com.itoolab.anygo" /> <!-- Similar to above -->
+        <package android:name="com.vidatech.gmocker" /> <!-- Mentioned as having 1M+ downloads -->
+        <package android:name="org.hola.gpslocation" /> <!-- Already in your list, but double checking -->
+        <package android:name="com.vps.fakegps" />
+        <package android:name="com.vrt.fakegps" />
+        <package android:name="com.android.fakegps" />
+        <package android:name="com.mock.location.spoofer" />
+
     </queries>
 
 </manifest>

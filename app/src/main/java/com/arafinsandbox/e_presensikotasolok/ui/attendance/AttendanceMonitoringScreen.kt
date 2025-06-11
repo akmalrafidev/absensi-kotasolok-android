@@ -178,12 +178,12 @@ fun AttendanceMonitoringScreen(
     }
 
     // Check for Fake GPS apps
-    var showFakeGPSWarning by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (isFakeGPSAppInstalled(context)) {
-            showFakeGPSWarning = true
-        }
-    }
+//    var showFakeGPSWarning by remember { mutableStateOf(false) }
+//    LaunchedEffect(Unit) {
+//        if (isFakeGPSAppInstalled(context)) {
+//            showFakeGPSWarning = true
+//        }
+//    }
 
     // Start location updates when office data is ready
     LaunchedEffect(officeState) {
@@ -373,9 +373,9 @@ fun AttendanceMonitoringScreen(
     }
 
 
-    if (showFakeGPSWarning) {
-        FakeGPSWarningDialog(context)
-    }
+//    if (showFakeGPSWarning) {
+//        FakeGPSWarningDialog(context)
+//    }
 
     Scaffold(topBar = { TopAppBar(title = { Text("Pemantauan Presensi") }) }) { paddingValues ->
         Column(
