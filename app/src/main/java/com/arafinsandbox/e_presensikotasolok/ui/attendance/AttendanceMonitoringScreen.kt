@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.arafinsandbox.e_presensikotasolok.R
@@ -60,6 +62,7 @@ fun AttendanceMonitoringScreen(
     // State variables for location and geofence monitoring
     var userLatLng by remember { mutableStateOf<LatLng?>(null) }
     var withinGeofence by remember { mutableStateOf(false) }
+    var isGeofenceAlertShowing by remember { mutableStateOf(false) } // State to track if geofence alert notification is active
 
     // State variables for duration tracking
     var timeInGeofenceSeconds by remember { mutableStateOf(0L) }
@@ -92,9 +95,12 @@ fun AttendanceMonitoringScreen(
     val fusedLocationHelper = remember { FusedLocationHelper(context) }
 
     // --- Notification Channel Setup ---
-    val CHANNEL_ID = "attendance_monitoring_channel"
+    val CHANNEL_ID_MAIN = "attendance_monitoring_channel"
+    val CHANNEL_ID_ONGOING = "attendance_monitoring_ongoing_channel" // New channel for ongoing tasks
     val NOTIFICATION_ID_SUCCESS = 1
     val NOTIFICATION_ID_FAILURE = 2
+    val NOTIFICATION_ID_GEOFENCE_ALERT = 3 // New ID for geofence exit alert
+    val NOTIFICATION_ID_ONGOING_MONITORING = 4 // New ID for ongoing monitoring notification
 
     // Request POST_NOTIFICATIONS permission for Android 13+
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -109,31 +115,36 @@ fun AttendanceMonitoringScreen(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
-        createNotificationChannel(context, CHANNEL_ID)
+        createNotificationChannel(context, CHANNEL_ID_MAIN, "Attendance Monitoring Alerts", "Notifications for attendance status updates")
+        createNotificationChannel(context, CHANNEL_ID_ONGOING, "Ongoing Attendance Monitoring", "Persistent notifications for background monitoring")
     }
 
     // Function to show a notification
-    val showNotification: (String, String, Int) -> Unit = showNotification@{ title, content, id ->
+    val showNotification: (String, String, Int, Boolean, String) -> Unit = showNotification@{ title, content, id, isOngoing, channelId ->
         if (ActivityCompat.checkSelfPermission(
                 context,
                 Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
         ) {
-            // Permission not granted, do not show notification (handled by launcher above)
             Log.w("Notification", "Notification permission not granted, cannot show notification.")
             return@showNotification
         }
 
-        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.logo_eattend_round) // Replace with your notification icon
             .setContentTitle(title)
             .setContentText(content)
-            .setPriority(NotificationCompat.PRIORITY_HIGH) // High priority for important alerts
-            .setAutoCancel(true) // Dismiss notification when tapped
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(!isOngoing) // AutoCancel false for ongoing notifications
+            .setOngoing(isOngoing) // Set true for ongoing notifications
 
         NotificationManagerCompat.from(context).notify(id, builder.build())
     }
 
+    // Function to dismiss a notification
+    val dismissNotification: (Int) -> Unit = { id ->
+        NotificationManagerCompat.from(context).cancel(id)
+    }
 
     // Request location permissions
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -189,8 +200,28 @@ fun AttendanceMonitoringScreen(
                     if (officeLat != null && officeLng != null && location != null) {
                         val officeLatLng = LatLng(officeLat, officeLng)
                         val distance = SphericalUtil.computeDistanceBetween(location, officeLatLng)
+                        val wasWithinGeofence = withinGeofence // Capture previous state
                         withinGeofence = distance <= geofenceRadius
-                        Log.d("GeoMonitor", "Distance: $distance, Within: $withinGeofence")
+
+                        // --- Notification 1 Logic: Geofence Exit/Re-entry ---
+                        if (!wasWithinGeofence && withinGeofence && isGeofenceAlertShowing) {
+                            // User re-entered geofence, dismiss alert
+                            dismissNotification(NOTIFICATION_ID_GEOFENCE_ALERT)
+                            isGeofenceAlertShowing = false
+                            Log.d("Notification", "Geofence re-entry, alert dismissed.")
+                        } else if (wasWithinGeofence && !withinGeofence && !isGeofenceAlertShowing && !attendanceUpdateSent) {
+                            // User exited geofence, show alert
+                            showNotification(
+                                "Perhatian Lokasi!",
+                                "Anda berada di luar area kantor. Mohon segera kembali!",
+                                NOTIFICATION_ID_GEOFENCE_ALERT,
+                                false,
+                                CHANNEL_ID_MAIN
+                            )
+                            isGeofenceAlertShowing = true
+                            Log.d("Notification", "Geofence exit, alert shown.")
+                        }
+
                     } else {
                         withinGeofence = false
                     }
@@ -276,21 +307,25 @@ fun AttendanceMonitoringScreen(
         when (attendanceUpdateState) {
             is CheckoutState.Loading -> {
                 updateStatusFeedbackMessage = "Memperbarui status presensi..."
-                updateStatusFeedbackColor = onSurfaceColor // Use captured color
+                updateStatusFeedbackColor = onSurfaceColor
             }
             is CheckoutState.Success -> {
                 val message = (attendanceUpdateState as CheckoutState.Success).message
                 updateStatusFeedbackMessage = "Status presensi berhasil diperbarui: $message"
-                updateStatusFeedbackColor = primaryColor // Use captured color
-                showNotification("Data presensi telah diperbaharui", message, NOTIFICATION_ID_SUCCESS)
+                updateStatusFeedbackColor = primaryColor
+                showNotification("Data presensi telah diperbaharui", message, NOTIFICATION_ID_SUCCESS, false, CHANNEL_ID_MAIN)
+                // Dismiss ongoing monitoring notification if monitoring is considered complete
+                dismissNotification(NOTIFICATION_ID_ONGOING_MONITORING)
                 delay(3000)
                 updateStatusFeedbackMessage = ""
             }
             is CheckoutState.Error -> {
                 val error = (attendanceUpdateState as CheckoutState.Error).error
                 updateStatusFeedbackMessage = "Gagal memperbarui status presensi: $error"
-                updateStatusFeedbackColor = errorColor // Use captured color
-                showNotification("Presensi Gagal!", error, NOTIFICATION_ID_FAILURE)
+                updateStatusFeedbackColor = errorColor
+                showNotification("Presensi Gagal!", error, NOTIFICATION_ID_FAILURE, false, CHANNEL_ID_MAIN)
+                // Dismiss ongoing monitoring notification if monitoring is considered complete (e.g., terminated due to error)
+                dismissNotification(NOTIFICATION_ID_ONGOING_MONITORING)
                 delay(5000)
                 updateStatusFeedbackMessage = ""
             }
@@ -298,6 +333,42 @@ fun AttendanceMonitoringScreen(
                 updateStatusFeedbackMessage = ""
                 updateStatusFeedbackColor = Color.Unspecified
             }
+        }
+    }
+
+    // --- Notification 2 Logic: App Backgrounded/Foregrounded (Monitoring still in progress) ---
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> {
+                    // App is going to background
+                    if (!onTimeStatusSent && !attendanceUpdateSent) { // Only show if monitoring is still active
+                        showNotification(
+                            "Presensi Berjalan di Latar",
+                            "Pemantauan lokasi Anda untuk presensi masih berjalan.",
+                            NOTIFICATION_ID_ONGOING_MONITORING,
+                            true, // This notification is ongoing
+                            CHANNEL_ID_ONGOING
+                        )
+                        Log.d("Notification", "App paused, ongoing monitoring notification shown.")
+                    }
+                }
+                Lifecycle.Event.ON_RESUME -> {
+                    // App is coming to foreground
+                    dismissNotification(NOTIFICATION_ID_ONGOING_MONITORING)
+                    Log.d("Notification", "App resumed, ongoing monitoring notification dismissed.")
+                }
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            // This is called when the composable leaves the composition.
+            // If the app is killed by the user swiping from recents, this might or might not run.
+            // For a robust "app killed" notification, a foreground service is needed.
+            dismissNotification(NOTIFICATION_ID_ONGOING_MONITORING) // Ensure it's dismissed if composable is gone
+            // No direct notification on app killed from here. See explanation below.
+            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 
@@ -424,7 +495,6 @@ fun AttendanceMonitoringScreen(
                                         popUpTo(navController.graph.startDestinationId) { inclusive = true } // Clears all stack routes and navigates to home
                                     }
                                 },
-                                // Enable button if the attendance update API call has completed (either success or error)
                                 enabled = attendanceUpdateState is CheckoutState.Success || attendanceUpdateState is CheckoutState.Error,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -438,13 +508,11 @@ fun AttendanceMonitoringScreen(
     }
 }
 
-fun createNotificationChannel(context: Context, channelId: String) {
+fun createNotificationChannel(context: Context, channelId: String, name: String, description: String) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        val name = "Attendance Monitoring"
-        val descriptionText = "Notifications for attendance status updates"
         val importance = NotificationManager.IMPORTANCE_HIGH
         val channel = NotificationChannel(channelId, name, importance).apply {
-            description = descriptionText
+            this.description = description
         }
         val notificationManager: NotificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

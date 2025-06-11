@@ -7,7 +7,7 @@ import okhttp3.logging.HttpLoggingInterceptor
 
 object RetrofitInstance {
     private const val API_LIVE_BASE_URL = "https://eattend-thesis.site/api/"
-    private const val API_DEV_REAL_DEVICE_BASE_URL = "http://192.168.1.7:8000/api/" // real device - ipv4
+    private const val API_DEV_REAL_DEVICE_BASE_URL = "http://192.168.171.156:8000/api/" // real device - ipv4
 //    private const val API_DEV_REAL_DEVICE_BASE_URL = "https://wheat-crocodile-697838.hostingersite.com/api/" // real api
 
     private val client: OkHttpClient by lazy {
