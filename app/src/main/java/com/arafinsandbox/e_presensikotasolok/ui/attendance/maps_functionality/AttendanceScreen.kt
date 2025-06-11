@@ -58,6 +58,7 @@ import com.arafinsandbox.e_presensikotasolok.ui.attendance.OfficeViewModel
 import com.arafinsandbox.e_presensikotasolok.ui.attendance.OfficeViewModelFactory
 import com.arafinsandbox.e_presensikotasolok.ui.splash_screen.FakeGPSWarningDialog
 import com.arafinsandbox.e_presensikotasolok.ui.splash_screen.isFakeGPSAppInstalled
+import com.arafinsandbox.e_presensikotasolok.utils.AuthHelper
 import com.arafinsandbox.e_presensikotasolok.utils.isDeveloperModeEnabled
 import com.arafinsandbox.e_presensikotasolok.utils.isMockLocation
 import com.google.android.gms.location.LocationServices
@@ -83,7 +84,7 @@ fun AttendanceScreen(
     var showDialog by remember { mutableStateOf(false) }
     var shouldNavigateHome by remember { mutableStateOf(false) }
     var isDevModeEnabled by remember { mutableStateOf(false) }
-    var showFakeGPSWarning by remember { mutableStateOf(false) }
+    // REMOVED: Duplicate showFakeGPSWarning variable.
 
     val isLoading = officeState is OfficeUiState.Loading
     val fusedLocationHelper = remember { FusedLocationHelper(context) }
@@ -99,6 +100,23 @@ fun AttendanceScreen(
         } else {
             Toast.makeText(context, "Location permission is required!", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    // FIX: Single source of truth for Fake GPS detection and dialog state
+    var detectedFakeGpsApps by remember { mutableStateOf<List<String>>(emptyList()) }
+    var showFakeGpsWarningDialog by remember { mutableStateOf(false) } // Renamed for clarity
+
+    LaunchedEffect(Unit) {
+        val detectedApps = isFakeGPSAppInstalled(context)
+        if (detectedApps.isNotEmpty()) {
+            detectedFakeGpsApps = detectedApps
+            showFakeGpsWarningDialog = true // Trigger the dialog
+        }
+    }
+
+    // FIX: Display the FakeGPSWarningDialog if showFakeGpsWarningDialog is true
+    if (showFakeGpsWarningDialog) {
+        FakeGPSWarningDialog(context, detectedFakeGpsApps)
     }
 
     LaunchedEffect(Unit) {
@@ -117,11 +135,12 @@ fun AttendanceScreen(
         }
     }
 
-//    LaunchedEffect(Unit) {
-//        if (isFakeGPSAppInstalled(context)) {
-//            showFakeGPSWarning = true
-//        }
-//    }
+    // Commented out the old, redundant check as the new one handles it
+    //    LaunchedEffect(Unit) {
+    //        if (isFakeGPSAppInstalled(context)) {
+    //            showFakeGPSWarning = true
+    //        }
+    //    }
 
     // Start location updates when office data is ready
     LaunchedEffect(officeState) {
@@ -171,9 +190,6 @@ fun AttendanceScreen(
         }
     }
 
-//    if (showFakeGPSWarning) {
-//        FakeGPSWarningDialog(context)
-//    }
 
     Scaffold(topBar = { TopAppBar(title = { Text("Presensi") }) }) { paddingValues ->
         Column(
