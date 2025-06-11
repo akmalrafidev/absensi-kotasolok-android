@@ -26,10 +26,14 @@ import kotlin.system.exitProcess
 @Composable
 fun SplashScreen(navController: NavController) {
     val context = LocalContext.current
+    // State to hold the list of detected fake GPS app package names
+    var detectedFakeGpsApps by remember { mutableStateOf<List<String>>(emptyList()) }
     var showFakeGpsWarning by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        if (isFakeGPSAppInstalled(context)) {
+        val detectedApps = isFakeGPSAppInstalled(context)
+        if (detectedApps.isNotEmpty()) {
+            detectedFakeGpsApps = detectedApps
             showFakeGpsWarning = true
         } else {
             val isAuthenticated = AuthHelper.isUserAuthenticated(context)
@@ -47,7 +51,8 @@ fun SplashScreen(navController: NavController) {
     }
 
     if (showFakeGpsWarning) {
-        FakeGPSWarningDialog(context)
+        // Pass the detected apps list to the dialog
+        FakeGPSWarningDialog(context, detectedFakeGpsApps)
     } else {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -64,11 +69,16 @@ fun SplashScreen(navController: NavController) {
 
 
 @Composable
-fun FakeGPSWarningDialog(context: Context) {
+fun FakeGPSWarningDialog(context: Context, detectedApps: List<String>) {
     AlertDialog(
         onDismissRequest = { exitProcess(0) }, // Force exit when dismissed
         title = { Text("Fake GPS Terdeteksi!") },
-        text = { Text("Mohon untuk uninstall aplikasi Fake GPS untuk melanjutkan.") },
+        text = {
+            Text(
+                "Mohon untuk uninstall aplikasi Fake GPS berikut untuk melanjutkan:\n\n" +
+                        detectedApps.joinToString(separator = "\n- ", prefix = "- ")
+            )
+        },
         confirmButton = {
             Button(onClick = { exitProcess(0) }) { // Force app close
                 Text("Tutup")
@@ -77,24 +87,16 @@ fun FakeGPSWarningDialog(context: Context) {
     )
 }
 
-fun isFakeGPSAppInstalled(context: Context): Boolean {
+/**
+ * Checks if any known fake GPS applications are installed on the device.
+ * Returns a list of package names of detected fake GPS apps.
+ */
+fun isFakeGPSAppInstalled(context: Context): List<String> {
     val pm = context.packageManager
+    val detectedFakeApps = mutableListOf<String>()
+
+    // Expanded list of common fake GPS app package names
     val fakeGPSApps = listOf(
-//        "com.lexa.fakegps",               // Fake GPS Location
-//        "com.blogspot.newapphorizons.fakegps", // Fake GPS
-//        "com.fakegps.mock",               // Mock GPS with joystick
-//        "com.gpsjoystick",                // GPS Joystick
-//        "com.locationchanger.fakegps",     // Location Changer - Fake GPS
-//        "com.incorporateapps.fakegps.fre", // Fake GPS Location Spoofer
-//        "com.locachange.fakegps",         // LocaChange
-//        "com.anyto.fakegps",              // AnyTo
-//        "com.gpsemulator.fakegps",        // GPS Emulator
-//        "com.mocklocations.fakegps",      // Mock Locations (Fake GPS Path)
-//        "com.ispoofer.fakegps",           // iSpoofer
-//        "com.itools.fakegps",             // iTools
-//        "com.floater.fakegps",            // Fake GPS Location – Floater
-//        "com.joystick.fakegps",           // Fake GPS Location And Joystick
-//        "com.redmondpie.fakegps"          // RedmondPie Fake GPS
         "com.lexa.fakegps",
         "com.blogspot.newapphorizons.fakegps",
         "com.fakegps.mock",
@@ -126,19 +128,55 @@ fun isFakeGPSAppInstalled(context: Context): Boolean {
         "com.gpsspoof.pro",
         "com.gpsjoystick.advanced",
         "com.gpsfaker.fakegps",
-        "com.fakegpspro.android"
+        "com.fakegpspro.android",
+        // Additional packages as per our previous discussion:
+        "com.peoplenapp.fakegps",
+        "com.xdoapp.fakegps",
+        "com.location.changer",
+        "com.eandroid.fakegps",
+        "com.gta.fakegps",
+        "com.incorporateapps.fakegps.mocklocation",
+        "com.apps.fakegps.location",
+        "com.byteRev.fakegps",
+        "com.byteRev.locationchanger",
+        "com.fakegps.free.mock",
+        "com.pokemongo.fakegps",
+        "com.appninjas.joystick",
+        "com.just4funtools.fakegpslocationprofessional",
+        "com.privgps",
+        "com.locha.locachange",
+        "com.imyfone.anyto",
+        "com.itoolab.anygo",
+        "com.vidatech.gmocker",
+        "com.vps.fakegps",
+        "com.vrt.fakegps",
+        "com.android.fakegps",
+        "com.mock.location.spoofer"
     )
+
+    // For Android 11 (API 30) and above, <queries> tag is essential in AndroidManifest.xml
+    // to make getPackageInfo() work for non-system apps you don't directly interact with.
+    // Ensure your AndroidManifest.xml has the <queries> block as discussed previously.
 
     for (packageName in fakeGPSApps) {
         try {
-            pm.getPackageInfo(packageName, PackageManager.GET_ACTIVITIES)
+            pm.getPackageInfo(packageName, PackageManager.GET_ACTIVITIES) // GET_ACTIVITIES implies it's an app that can be launched
             Log.e("FakeGPSDetection", "⚠️ Fake GPS app detected: $packageName")
-            return true // Fake GPS app found
+            detectedFakeApps.add(packageName) // Add to the list
         } catch (e: PackageManager.NameNotFoundException) {
+            // App not found, continue checking others
             Log.d("FakeGPSDetection", "✅ Not found: $packageName")
-            continue
+        } catch (e: Exception) {
+            // Catch any other potential exceptions during package info retrieval
+            Log.e("FakeGPSDetection", "Error checking package $packageName: ${e.message}")
         }
     }
-    Log.d("FakeGPSDetection", "✅ No Fake GPS apps detected")
-    return false
+
+    if (detectedFakeApps.isNotEmpty()) {
+        Log.e("FakeGPSDetection", "Total Fake GPS apps detected: ${detectedFakeApps.size}")
+    } else {
+        Log.d("FakeGPSDetection", "✅ No Fake GPS apps detected")
+    }
+
+    return detectedFakeApps
 }
